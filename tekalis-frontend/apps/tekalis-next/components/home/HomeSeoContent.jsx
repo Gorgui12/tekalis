@@ -37,15 +37,15 @@ const TOP_PRIX_GUIDES = TOP_PRIX_GUIDE_SLUGS
   .filter(Boolean);
 
 const CATEGORY_LINKS = [
-  { name: 'Smartphones, iPhone et Samsung à Dakar', path: '/category/smartphones' },
-  { name: 'Ordinateurs portables et PC fixes', path: '/category/ordinateurs' },
+  { name: 'Smartphones venant à Dakar', path: '/category/smartphones' },
+  { name: 'Smartphones scellés neufs', path: '/category/smartphones-scelles' },
+  { name: 'Ordinateurs portables venant', path: '/category/ordinateurs' },
+  { name: 'Laptops scellés neufs', path: '/category/laptops' },
+  { name: 'Tablettes venant', path: '/category/tablettes' },
+  { name: 'Tablettes scellées neuves', path: '/category/tablettes-scelles' },
   { name: 'Gaming, consoles et PC gamer', path: '/category/gaming' },
   { name: 'Téléviseurs TV et home cinéma', path: '/category/tv' },
-  { name: 'Électroménager et petit électroménager', path: '/category/electromenager' },
-  { name: 'Climatiseurs et refroidissement', path: '/category/climatiseurs' },
   { name: 'Énergie solaire et kits panneaux', path: '/category/energie-solaire' },
-  { name: 'Accessoires et câbles', path: '/category/accessoires' },
-  { name: 'Audio, casques et enceintes', path: '/category/audio' },
 ];
 
 export default function HomeSeoContent() {

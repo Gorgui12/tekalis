@@ -24,71 +24,105 @@ import { SHIPPING_CLAIM, PAYMENT_CLAIM, RETURNS_CLAIM, WARRANTY_CLAIM } from './
 
 export const CATEGORY_CONTENT = {
   smartphones: {
-    title: 'Smartphones et iPhone au Sénégal - Prix en FCFA',
+    title: 'Smartphones Venant à Dakar - iPhone & Samsung Prix FCFA',
     description:
-      'iPhone et Samsung Galaxy au prix en FCFA à Dakar. Models neufs et appareils « Venant », prix affiché en FCFA, livraison 24-48h au Sénégal.',
-    h1: 'Smartphones et iPhone',
-    intro: `Smartphones Apple et Samsung chez Tekalis, boutique d'électronique située Fann, Rue 14 à Dakar. Ce rayon présente deux états de produit, indiqués dans le nom de chaque fiche.
+      'Smartphones venant iPhone et Samsung Galaxy à Dakar. Appareils d’occasion contrôlés, prix en FCFA, garantie et livraison 24-48h au Sénégal.',
+    h1: 'Smartphones venant',
+    intro: `Smartphones venant Apple et Samsung chez Tekalis, boutique d'électronique située Fann, Rue 14 à Dakar. Ce rayon regroupe des appareils d'occasion contrôlés avant mise en vente, proposés à un prix plus accessible que le neuf.
 
-Les modèles dont le nom porte la mention « Venant » sont des appareils d'occasion, contrôlés avant mise en vente et proposés à un prix inférieur à celui du modèle neuf équivalent. Les autres modèles sont neufs. La fiche indique toujours l'état, la capacité de stockage et le stock disponible.
+Chaque fiche indique clairement l'état du téléphone, la capacité de stockage, le prix en FCFA et le stock disponible. Les modèles venant sont vérifiés avant commercialisation pour offrir un bon rapport qualité-prix aux clients à Dakar et partout au Sénégal.
 
-Le catalogue couvre notamment les iPhone 8, 8 Plus, X, XR, XS Max, 11, 12, 12 Mini et SE 2020 côté Apple, ainsi que les Galaxy S10, S10+, S20 FE et S21 côté Samsung. Le prix est affiché en FCFA sur chaque fiche.`,
+Vous cherchez un smartphone scellé neuf ? Consultez aussi notre catégorie Smartphones scellés pour les appareils neufs sous emballage.`,
     faqs: [
       {
-        q: 'Que signifie la mention « Venant » sur un téléphone ?',
-        a: "Il s'agit d'un appareil d'occasion, contrôlé avant la mise en vente. Si cette mention n'apparaît pas sur la fiche, le téléphone est neuf. Le prix correspond à l'état du produit.",
+        q: 'Que signifie « Venant » sur un smartphone ?',
+        a: "Un smartphone venant est un appareil d'occasion importé et contrôlé avant la mise en vente. Son état et son prix sont indiqués sur la fiche produit.",
       },
       {
-        q: 'Puis-je payer le téléphone à la livraison ?',
-        a: `${PAYMENT_CLAIM}.`,
+        q: 'Quelle différence entre un smartphone venant et un smartphone scellé ?',
+        a: "Un smartphone venant est un appareil d'occasion contrôlé. Un smartphone scellé est un appareil neuf, sous emballage d'origine, jamais utilisé.",
       },
       {
-        q: 'En combien de temps le téléphone est-il livré à Dakar ?',
-        a: `${SHIPPING_CLAIM}.`,
+        q: 'Livrez-vous les smartphones venant à Dakar ?',
+        a: `${SHIPPING_CLAIM}. ${PAYMENT_CLAIM}.`,
+      },
+    ],
+  },
+
+  'smartphones-scelles': {
+    title: 'Smartphones Scellés Neufs à Dakar - Prix FCFA | Tekalis',
+    description:
+      'Achetez des smartphones scellés neufs à Dakar : iPhone, Samsung, Xiaomi et plus. Prix en FCFA, garantie constructeur, livraison 24-48h au Sénégal.',
+    h1: 'Smartphones scellés',
+    intro: `Smartphones scellés neufs chez Tekalis à Dakar. Un téléphone scellé est un appareil neuf, sous emballage d'origine du fabricant, jamais activé ni utilisé. C'est le choix idéal pour les clients qui veulent un smartphone neuf avec garantie constructeur.
+
+Chaque fiche produit affiche le prix en FCFA, la capacité de stockage, l'état neuf scellé et la disponibilité en stock. Tekalis livre à Dakar en 24 à 48 h et propose le paiement à la livraison, Wave, Orange Money ou Free Money.
+
+Retrouvez ici les smartphones neufs scellés pour un achat sécurisé au Sénégal, avec facture et accompagnement client.`,
+    faqs: [
+      {
+        q: 'Qu’est-ce qu’un smartphone scellé ?',
+        a: "Un smartphone scellé est un téléphone neuf, encore dans son emballage d'origine fabricant. Il n'a pas été utilisé ni activé avant l'achat.",
+      },
+      {
+        q: 'Les smartphones scellés ont-ils une garantie ?',
+        a: `${WARRANTY_CLAIM}. La durée et les conditions sont indiquées sur chaque fiche produit.`,
+      },
+      {
+        q: 'Livrez-vous les smartphones scellés au Sénégal ?',
+        a: `${SHIPPING_CLAIM}. ${PAYMENT_CLAIM}.`,
       },
     ],
   },
 
   ordinateurs: {
-    title: 'Ordinateurs portables HP - Prix en FCFA à Dakar',
+    title: 'Ordinateurs Portables Venant à Dakar - Prix FCFA | Tekalis',
     description:
-      'Ordinateurs portables HP EliteBook au prix en FCFA à Dakar. Configurations Core i5 et Core i7, 16 Go RAM, livraison 24-48h au Sénégal.',
-    h1: 'Ordinateurs portables HP',
-    intro: `Ordinateurs portables HP pour les professionnels, les étudiants et le télétravail, chez Tekalis à Fann, Rue 14 à Dakar.
+      'Ordinateurs portables venant à Dakar : HP, Dell, Lenovo et plus. PC d’occasion contrôlés, prix en FCFA, livraison 24-48h au Sénégal.',
+    h1: 'Ordinateurs portables venant',
+    intro: `Ordinateurs portables venant chez Tekalis, boutique située Fann, Rue 14 à Dakar. Ce rayon regroupe des PC portables d'occasion contrôlés avant mise en vente, adaptés au bureau, aux études, au télétravail et à un usage professionnel.
 
-Ce rayon est entièrement composé de HP EliteBook, dont les configurations affichent le processeur, la mémoire vive et le stockage dans le nom du produit : EliteBook 840 G8 Core i5 ou Core i7, 16 Go de RAM et 512 Go de SSD, ainsi que la génération G7. Ce niveau de mémoire vive permet de laisser plusieurs applications ouvertes, dont un navigateur avec de nombreux onglets, sans ralentissement.
+Chaque fiche indique le processeur, la mémoire vive, le stockage, l'état du produit, le prix en FCFA et le stock disponible. Les ordinateurs venant offrent un excellent rapport qualité-prix pour équiper une équipe, un étudiant ou un entrepreneur au Sénégal.
 
-La fiche de chaque modèle indique le prix en FCFA, le stock et les caractéristiques techniques. Les appareils sont livrés avec facture et bénéficient de la garantie constructeur.`,
+Pour un ordinateur neuf sous emballage, consultez aussi la catégorie Laptops scellés.`,
     faqs: [
       {
-        q: 'Quelle différence entre l\'EliteBook 840 G7 et le G8 ?',
-        a: "Ce sont deux générations successives de la même famille HP. Le G8 est plus récent ; les deux restent adaptés à la bureautique et au développement. Consultez les caractéristiques indiquées sur chaque fiche.",
+        q: 'Un ordinateur venant est-il fiable ?',
+        a: "Les ordinateurs venant proposés par Tekalis sont contrôlés avant mise en vente. La fiche produit précise les caractéristiques, l'état et le prix pour vous aider à choisir en toute transparence.",
       },
       {
-        q: 'Livrez-vous les ordinateurs portables à Dakar ?',
-        a: `${SHIPPING_CLAIM}.`,
+        q: 'Quelle différence entre ordinateur venant et laptop scellé ?',
+        a: "Un ordinateur venant est un appareil d'occasion contrôlé. Un laptop scellé est un ordinateur neuf, sous emballage d'origine, jamais utilisé.",
+      },
+      {
+        q: 'Livrez-vous les ordinateurs venant à Dakar ?',
+        a: `${SHIPPING_CLAIM}. ${PAYMENT_CLAIM}.`,
       },
     ],
   },
 
   laptops: {
-    title: 'Laptops et PC portables - Prix en FCFA à Dakar',
+    title: 'Laptops Scellés Neufs à Dakar - MacBook, HP, Dell | Tekalis',
     description:
-      'MacBook Air, Asus ZenBook, HP Envy, Dell et Lenovo au prix en FCFA à Dakar. PC portables 16 Go RAM et 512 Go SSD, livraison 24-48h.',
-    h1: 'Laptops et PC portables',
-    intro: `PC portables de plusieurs marques chez Tekalis : ce rayon complète les EliteBook par des modèles qui couvrent d'autres usages et d'autres budgets.
+      'Laptops scellés neufs à Dakar : MacBook, HP, Dell, Lenovo et Asus. PC portables neufs sous emballage, prix FCFA, livraison 24-48h au Sénégal.',
+    h1: 'Laptops scellés',
+    intro: `Laptops scellés neufs chez Tekalis à Dakar. Ce rayon regroupe des ordinateurs portables neufs, sous emballage d'origine, pour les professionnels, étudiants, créateurs et entreprises au Sénégal.
 
-On y trouve l'Apple MacBook Air M1 2020 (8 Go de RAM, 256 Go de SSD), l'Asus ZenBook 14 Core i7 de 11e génération, le HP Envy x360 convertible Core i5 et des modèles Dell et Lenovo. La différence entre un MacBook et un PC sous Windows tient d'abord au système : macOS sur les MacBook, Windows sur les autres. Le choix se fait selon vos logiciels et vos habitudes autant que selon le prix.
+Vous y trouverez des modèles MacBook, HP, Dell, Lenovo ou Asus selon les arrivages, avec leurs caractéristiques détaillées : processeur, RAM, stockage, écran et système. Chaque fiche indique le prix en FCFA, la disponibilité en stock et l'état neuf scellé.
 
-Chaque fiche affiche la génération du processeur, la mémoire vive, le stockage, la taille d'écran et le prix en FCFA.`,
+Pour un ordinateur portable d'occasion contrôlé à prix réduit, consultez la catégorie Ordinateurs portables venant.`,
     faqs: [
       {
-        q: 'MacBook ou PC portable sous Windows : comment choisir ?',
-        a: "Le MacBook Air M1 est indiqué si vous utilisez déjà l'écosystème Apple ou préférez macOS. Les modèles Core i5 et i7 sous Windows conviennent aux usages professionnels et à la bureautique. Les deux familles sont présentes chez Tekalis, avec le prix indiqué sur chaque fiche.",
+        q: 'Qu’est-ce qu’un laptop scellé ?',
+        a: "Un laptop scellé est un ordinateur portable neuf, encore dans son emballage d'origine fabricant, non utilisé et non activé.",
       },
       {
-        q: 'Livrez-vous les laptops dans tout le Sénégal ?',
-        a: `${SHIPPING_CLAIM}.`,
+        q: 'Les laptops scellés sont-ils garantis ?',
+        a: `${WARRANTY_CLAIM}. Les conditions de garantie sont précisées sur chaque fiche produit.`,
+      },
+      {
+        q: 'Livrez-vous les laptops scellés à Dakar ?',
+        a: `${SHIPPING_CLAIM}. ${PAYMENT_CLAIM}.`,
       },
     ],
   },
@@ -352,23 +386,53 @@ S'y ajoutent les accessoires associés : casque de protection urbain LED, sac à
   },
 
   tablettes: {
-    title: 'Tablettes - iPad, Galaxy Tab et Lenovo',
+    title: 'Tablettes Venant à Dakar - iPad & Android Prix FCFA | Tekalis',
     description:
-      'Tablettes Apple iPad, Samsung Galaxy Tab, Lenovo et Xiaomi au prix en FCFA à Dakar. De 7 à 11 pouces, livraison 24-48h au Sénégal.',
-    h1: 'Tablettes',
-    intro: `La tablette sert d'écran de cours, de lecture et de travail nomade. Ce rayon regroupe les modèles de 7 à 11 pouces disponibles chez Tekalis, boutique de Fann, Rue 14 à Dakar.
+      'Tablettes venant à Dakar : iPad, Samsung Galaxy Tab, Lenovo et Android. Tablettes d’occasion contrôlées, prix FCFA, livraison 24-48h au Sénégal.',
+    h1: 'Tablettes venant',
+    intro: `Tablettes venant chez Tekalis à Dakar. Ce rayon regroupe des tablettes d'occasion contrôlées avant mise en vente, idéales pour les cours, la lecture, le streaming, le travail léger ou un usage familial.
 
-La gamme Apple comprend l'iPad 10e génération de 10,9 pouces 64 Go Wi-Fi et l'iPad 9e génération de 10,2 pouces 64 Go Wi-Fi. Côté Android, la Xiaomi Pad 6 de 11 pouces 128 Go avec 6 Go de RAM, la Lenovo Tab M11 11 pouces 128 Go avec stylet, la Lenovo Tab M8 4e génération 32 Go, la Samsung Galaxy Tab A9+ 11 pouces 64 Go et la Galaxy Tab A7 Lite 8,7 pouces 32 Go couvrent les usages intermédiaires. L'Amazon Fire HD 10 2023 32 Go, l'Atouch A10 10,1 pouces avec clavier et la Modio M22 7 pouces complètent l'offre.
+Vous y trouverez selon les arrivages des iPad, Samsung Galaxy Tab, Lenovo ou autres tablettes Android. Chaque fiche indique la taille d'écran, le stockage, l'état, le prix en FCFA et la disponibilité.
 
-La taille d'écran, le stockage et l'accès au clavier ou au stylet sont indiqués sur chaque fiche.`,
+Pour une tablette neuve sous emballage, consultez la catégorie Tablettes scellées.`,
     faqs: [
       {
-        q: 'iPad ou tablette Android : comment choisir ?',
-        a: "L'iPad offre un ecosysteme cohérent si vous utilisez déjà un Mac ou un iPhone. Les tablettes Android offrent souvent plus de stockage ou un meilleur rapport prix-écran pour le même budget. Les deux familles sont disponibles chez Tekalis.",
+        q: 'Une tablette venant est-elle testée avant vente ?',
+        a: "Les tablettes venant proposées par Tekalis sont contrôlées avant mise en vente. La fiche produit indique le modèle, l'état et les caractéristiques disponibles.",
       },
       {
-        q: 'Livrez-vous les tablettes à Dakar ?',
-        a: `${SHIPPING_CLAIM}.`,
+        q: 'Quelle différence entre tablette venant et tablette scellée ?',
+        a: "Une tablette venant est un appareil d'occasion contrôlé. Une tablette scellée est une tablette neuve, sous emballage d'origine.",
+      },
+      {
+        q: 'Livrez-vous les tablettes venant au Sénégal ?',
+        a: `${SHIPPING_CLAIM}. ${PAYMENT_CLAIM}.`,
+      },
+    ],
+  },
+
+  'tablettes-scelles': {
+    title: 'Tablettes Scellées Neuves à Dakar - iPad, Samsung | Tekalis',
+    description:
+      'Tablettes scellées neuves à Dakar : iPad, Samsung Galaxy Tab, Lenovo, Xiaomi. Prix FCFA, garantie constructeur, livraison 24-48h au Sénégal.',
+    h1: 'Tablettes scellées',
+    intro: `Tablettes scellées neuves chez Tekalis à Dakar. Une tablette scellée est un appareil neuf, sous emballage d'origine fabricant, jamais utilisé. Ce rayon est pensé pour les clients qui veulent une tablette neuve avec garantie et achat sécurisé.
+
+Retrouvez des tablettes Apple iPad, Samsung Galaxy Tab, Lenovo, Xiaomi ou autres modèles Android selon le stock. Chaque fiche affiche le prix en FCFA, la taille d'écran, le stockage, l'état neuf scellé et la disponibilité.
+
+Tekalis livre les tablettes scellées à Dakar et partout au Sénégal, avec facture et options de paiement locales.`,
+    faqs: [
+      {
+        q: 'Qu’est-ce qu’une tablette scellée ?',
+        a: "Une tablette scellée est une tablette neuve, encore dans son emballage d'origine fabricant, jamais activée ni utilisée.",
+      },
+      {
+        q: 'Les tablettes scellées sont-elles garanties ?',
+        a: `${WARRANTY_CLAIM}. Vérifiez la durée de garantie indiquée sur la fiche produit.`,
+      },
+      {
+        q: 'Livrez-vous les tablettes scellées à Dakar ?',
+        a: `${SHIPPING_CLAIM}. ${PAYMENT_CLAIM}.`,
       },
     ],
   },

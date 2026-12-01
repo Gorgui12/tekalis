@@ -19,15 +19,16 @@ import { ThemeToggle } from "@/components/shared/ThemeProvider";
 import useAuth from "@/lib/hooks/useAuth";
 
 const CATEGORIES = [
-  { name: "Smartphones",     path: "/category/smartphones",     icon: <FaMobileAlt />,      color: "text-amber-500",   bg: "bg-amber-50 dark:bg-amber-900/20" },
-  { name: "Laptops",         path: "/category/ordinateurs",     icon: <FaLaptop />,          color: "text-orange-500",  bg: "bg-orange-50 dark:bg-orange-900/20" },
-  { name: "Gaming",          path: "/category/gaming",          icon: <FaGamepad />,         color: "text-rose-500",    bg: "bg-rose-50 dark:bg-rose-900/20" },
-  { name: "TV & Audio",      path: "/category/tv",              icon: <FaTv />,              color: "text-red-500",     bg: "bg-red-50 dark:bg-red-900/20" },
-  { name: "Electromenager",  path: "/category/electromenager",  icon: <FaThermometerHalf />, color: "text-amber-600",   bg: "bg-amber-50 dark:bg-amber-900/20" },
-  { name: "Audio",           path: "/category/audio",           icon: <FaHeadphones />,      color: "text-orange-400",  bg: "bg-orange-50 dark:bg-orange-900/20" },
-  { name: "Energie Solaire", path: "/category/energie-solaire", icon: <FaSun />,             color: "text-yellow-500",  bg: "bg-yellow-50 dark:bg-yellow-900/20" },
-  { name: "Accessoires",     path: "/category/accessoires",     icon: <FaWrench />,          color: "text-amber-700",   bg: "bg-amber-50 dark:bg-amber-900/20" },
-  { name: "Climatiseurs",    path: "/category/climatiseurs",    icon: <FaThermometerHalf />, color: "text-orange-500",  bg: "bg-orange-50 dark:bg-orange-900/20" },
+  { name: "Smartphones venant",  path: "/category/smartphones",         icon: <FaMobileAlt />,      color: "text-amber-500",   bg: "bg-amber-50 dark:bg-amber-900/20" },
+  { name: "Smartphones scellés", path: "/category/smartphones-scelles", icon: <FaMobileAlt />,      color: "text-emerald-500", bg: "bg-emerald-50 dark:bg-emerald-900/20" },
+  { name: "Ordinateurs venant",  path: "/category/ordinateurs",         icon: <FaLaptop />,         color: "text-orange-500",  bg: "bg-orange-50 dark:bg-orange-900/20" },
+  { name: "Laptops scellés",     path: "/category/laptops",             icon: <FaLaptop />,         color: "text-sky-500",     bg: "bg-sky-50 dark:bg-sky-900/20" },
+  { name: "Tablettes venant",    path: "/category/tablettes",           icon: <FaMobileAlt />,      color: "text-violet-500",  bg: "bg-violet-50 dark:bg-violet-900/20" },
+  { name: "Tablettes scellées",  path: "/category/tablettes-scelles",   icon: <FaMobileAlt />,      color: "text-fuchsia-500", bg: "bg-fuchsia-50 dark:bg-fuchsia-900/20" },
+  { name: "Gaming",              path: "/category/gaming",              icon: <FaGamepad />,        color: "text-rose-500",    bg: "bg-rose-50 dark:bg-rose-900/20" },
+  { name: "TV & Audio",          path: "/category/tv",                  icon: <FaTv />,             color: "text-red-500",     bg: "bg-red-50 dark:bg-red-900/20" },
+  { name: "Electromenager",      path: "/category/electromenager",      icon: <FaThermometerHalf />,color: "text-amber-600",   bg: "bg-amber-50 dark:bg-amber-900/20" },
+  { name: "Energie Solaire",     path: "/category/energie-solaire",     icon: <FaSun />,            color: "text-yellow-500",  bg: "bg-yellow-50 dark:bg-yellow-900/20" },
 ];
 
 const Navbar = () => {

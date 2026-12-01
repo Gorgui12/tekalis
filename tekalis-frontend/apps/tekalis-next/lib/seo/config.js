@@ -114,9 +114,11 @@ export const CATEGORY_PATH_PREFIX = '/category';
 /** Liste des slugs de categories servis par l'API (verifie le 2026-10-05). */
 export const KNOWN_CATEGORY_SLUGS = [
   'smartphones',
+  'smartphones-scelles',
   'ordinateurs',
   'laptops',
   'tablettes',
+  'tablettes-scelles',
   'tv',
   'audio',
   'gaming',

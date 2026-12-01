@@ -80,16 +80,15 @@ const Footer = () => {
             </h4>
             <ul className="space-y-2.5">
               {[
-                { name: "Smartphones Dakar", path: "/category/smartphones" },
-                { name: "Ordinateurs portables", path: "/category/ordinateurs" },
+                { name: "Smartphones venant", path: "/category/smartphones" },
+                { name: "Smartphones scellés", path: "/category/smartphones-scelles" },
+                { name: "Ordinateurs venant", path: "/category/ordinateurs" },
+                { name: "Laptops scellés", path: "/category/laptops" },
+                { name: "Tablettes venant", path: "/category/tablettes" },
+                { name: "Tablettes scellées", path: "/category/tablettes-scelles" },
                 { name: "Gaming & Consoles", path: "/category/gaming" },
-                { name: "Téléviseurs", path: "/category/tv" },
-                { name: "Électroménager", path: "/category/electromenager" },
-                { name: "Climatiseurs", path: "/category/climatiseurs" },
-                { name: "☀️ Configurateur solaire", path: "/configurateur-solaire" },
-                { name: "📄 Demander un devis", path: "/devis" },
-                { name: "Kits solaires", path: "/kit-solaire/kit-solaire-foyer" },
-                { name: "Outils & calculateurs", path: "/outils/calculateur-consommation-electrique" },
+                { name: "TV & Électroménager", path: "/category/tv" },
+                { name: "Énergie solaire", path: "/category/energie-solaire" },
                 { name: "💰 Guides de prix", path: "/prix" },
               ].map((item) => (
                 <li key={item.path}>

@@ -17,13 +17,8 @@ import {
 const CategoriesGrid = ({ categories, columns = 6, showAll = false }) => {
   // Catégories par défaut si non fournies
   const defaultCategories = [
-    { 
-      name: "Smartphones", 
-      icon: <FaMobileAlt />, 
-      slug: "smartphones", 
-      color: "from-blue-500 to-cyan-500",
-      count: 0
-    },
+    { name: "Smartphones venant", icon: <FaMobileAlt />, slug: "smartphones", color: "from-blue-500 to-cyan-500", count: 0 },
+    { name: "Smartphones scellés", icon: <FaMobileAlt />, slug: "smartphones-scelles", color: "from-sky-500 to-blue-600", count: 0 },
     { 
       name: "Gaming", 
       icon: <FaGamepad />, 
@@ -45,13 +40,8 @@ const CategoriesGrid = ({ categories, columns = 6, showAll = false }) => {
       color: "from-green-500 to-teal-500",
       count: 0
     },
-    { 
-      name: "Laptops", 
-      icon: <FaLaptop />, 
-      slug: "ordinateurs", 
-      color: "from-indigo-500 to-purple-500",
-      count: 0
-    },
+    { name: "Ordinateurs venant", icon: <FaLaptop />, slug: "ordinateurs", color: "from-indigo-500 to-purple-500", count: 0 },
+    { name: "Laptops scellés", icon: <FaLaptop />, slug: "laptops", color: "from-violet-500 to-indigo-600", count: 0 },
     { 
       name: "Accessoires", 
       icon: <FaKeyboard />, 
@@ -80,13 +70,8 @@ const CategoriesGrid = ({ categories, columns = 6, showAll = false }) => {
       color: "from-blue-500 to-indigo-500",
       count: 0
     },
-    {
-      name: "Tablettes",
-      icon: <FaTabletAlt />,
-      slug: "tablets",
-      color: "from-orange-500 to-red-500",
-      count: 0
-    },
+    { name: "Tablettes venant", icon: <FaTabletAlt />, slug: "tablettes", color: "from-orange-500 to-red-500", count: 0 },
+    { name: "Tablettes scellées", icon: <FaTabletAlt />, slug: "tablettes-scelles", color: "from-amber-500 to-orange-600", count: 0 },
     {
       name: "Imprimantes",
       icon: <FaPrint />,

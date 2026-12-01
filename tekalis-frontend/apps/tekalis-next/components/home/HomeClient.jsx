@@ -18,7 +18,8 @@ import {
   FaTv,
   FaBlender,
   FaKeyboard,
-  FaSolarPanel
+  FaSolarPanel,
+  FaTabletAlt
 } from "react-icons/fa";
 import api from "@/lib/api";
 import ProductCard from "@/components/product/ProductCard";
@@ -59,8 +60,12 @@ const HOME_SCHEMA = {
     '@type': 'OfferCatalog',
     name: 'Produits Électroniques',
     itemListElement: [
-      { '@type': 'OfferCatalog', name: 'Smartphones' },
-      { '@type': 'OfferCatalog', name: 'Laptops & PC' },
+      { '@type': 'OfferCatalog', name: 'Smartphones venant' },
+      { '@type': 'OfferCatalog', name: 'Smartphones scellés' },
+      { '@type': 'OfferCatalog', name: 'Ordinateurs venant' },
+      { '@type': 'OfferCatalog', name: 'Laptops scellés' },
+      { '@type': 'OfferCatalog', name: 'Tablettes venant' },
+      { '@type': 'OfferCatalog', name: 'Tablettes scellées' },
       { '@type': 'OfferCatalog', name: 'TV & Home Cinéma' },
       { '@type': 'OfferCatalog', name: 'Électroménager' },
       { '@type': 'OfferCatalog', name: 'Gaming' },
@@ -219,8 +224,12 @@ const Home = ({
   ];
 
   const categories = [
-    { name: "Smartphones", icon: <FaMobileAlt />, slug: "smartphones", color: "from-blue-500 to-cyan-500", image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=400&fit=crop" },
-    { name: "Ordinateurs", icon: <FaLaptop />, slug: "ordinateurs", color: "from-indigo-500 to-purple-500", image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400&h=400&fit=crop" },
+    { name: "Smartphones venant", icon: <FaMobileAlt />, slug: "smartphones", color: "from-blue-500 to-cyan-500", image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=400&fit=crop" },
+    { name: "Smartphones scellés", icon: <FaMobileAlt />, slug: "smartphones-scelles", color: "from-sky-500 to-blue-600", image: "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=400&h=400&fit=crop" },
+    { name: "Ordinateurs venant", icon: <FaLaptop />, slug: "ordinateurs", color: "from-indigo-500 to-purple-500", image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400&h=400&fit=crop" },
+    { name: "Laptops scellés", icon: <FaLaptop />, slug: "laptops", color: "from-violet-500 to-indigo-600", image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=400&fit=crop" },
+    { name: "Tablettes venant", icon: <FaTabletAlt />, slug: "tablettes", color: "from-orange-500 to-red-500", image: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400&h=400&fit=crop" },
+    { name: "Tablettes scellées", icon: <FaTabletAlt />, slug: "tablettes-scelles", color: "from-amber-500 to-orange-600", image: "https://images.unsplash.com/photo-1561154464-82e9adf32764?w=400&h=400&fit=crop" },
     { name: "Gaming", icon: <FaGamepad />, slug: "gaming", color: "from-purple-500 to-pink-500", image: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400&h=400&fit=crop" },
     { name: "Téléviseurs", icon: <FaTv />, slug: "tv", color: "from-red-500 to-orange-500", image: "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=400&h=400&fit=crop" },
     { name: "Électroménager", icon: <FaBlender />, slug: "electromenager", color: "from-emerald-500 to-teal-500", image: "https://images.unsplash.com/photo-1590513522611-a8c3a2c3c9b0?w=400&h=400&fit=crop" },
