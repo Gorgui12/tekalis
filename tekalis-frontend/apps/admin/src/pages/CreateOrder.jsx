@@ -56,8 +56,12 @@ const CreateOrder = () => {
     deliveryRegion: "Dakar",
     paymentMethod: "cash",
     status: "pending",
+    paymentStatus: "pending",
     isPaid: false,
-    promoCode: ""
+    promoCode: "",
+    shippingCost: "",
+    discount: "",
+    notes: ""
   });
 
   const [loading, setLoading] = useState(true);
@@ -165,7 +169,7 @@ const CreateOrder = () => {
             : item
         );
       }
-      return [...prev, { product, quantity: 1 }];
+      return [...prev, { product, quantity: 1, unitPrice: Number(product.price || 0) }];
     });
   };
 
@@ -182,14 +186,27 @@ const CreateOrder = () => {
     );
   };
 
+  const updateUnitPrice = (productId, value) => {
+    setItems((prev) =>
+      prev.map((item) => {
+        if (item.product._id !== productId) return item;
+        const price = value === "" ? "" : Math.max(0, Number(value) || 0);
+        return { ...item, unitPrice: price };
+      })
+    );
+  };
+
   const removeItem = (productId) => {
     setItems((prev) => prev.filter((item) => item.product._id !== productId));
   };
 
   const subtotal = items.reduce(
-    (sum, item) => sum + (item.product.price || 0) * item.quantity,
+    (sum, item) => sum + (Number(item.unitPrice ?? item.product.price ?? 0) || 0) * item.quantity,
     0
   );
+  const shipping = form.shippingCost === "" ? 0 : Math.max(0, Number(form.shippingCost) || 0);
+  const discount = Math.min(subtotal, Math.max(0, Number(form.discount) || 0));
+  const total = Math.max(0, subtotal - discount + shipping);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -219,11 +236,16 @@ const CreateOrder = () => {
         deliveryRegion: form.deliveryRegion.trim() || "Dakar",
         paymentMethod: form.paymentMethod,
         status: form.status,
-        isPaid: form.isPaid,
+        paymentStatus: form.paymentStatus,
+        isPaid: form.paymentStatus === "paid" || form.isPaid,
         promoCode: form.promoCode.trim() || undefined,
+        shippingCost: form.shippingCost === "" ? undefined : Math.max(0, Number(form.shippingCost) || 0),
+        discount: Math.max(0, Number(form.discount) || 0),
+        notes: form.notes.trim() || undefined,
         products: items.map((item) => ({
           product: item.product._id,
-          quantity: item.quantity
+          quantity: item.quantity,
+          price: Math.max(0, Number(item.unitPrice ?? item.product.price ?? 0) || 0)
         }))
       };
 
@@ -498,49 +520,58 @@ const CreateOrder = () => {
 
               {items.length === 0 ? (
                 <p className="text-sm text-gray-500">
-                  Aucun article ajouté pour le moment.
+                  Aucun article ajoutǸ pour le moment.
                 </p>
               ) : (
                 <div className="space-y-3">
-                  {items.map((item) => (
-                    <div
-                      key={item.product._id}
-                      className="flex items-center gap-3 pb-3 border-b last:border-b-0"
-                    >
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-gray-900 truncate">
-                          {item.product.name}
-                        </p>
-                        <p className="text-xs text-gray-500">
-                          {(item.product.price || 0).toLocaleString()} FCFA / unité
-                        </p>
-                      </div>
-                      <input
-                        type="number"
-                        min="1"
-                        max={item.product.stock}
-                        value={item.quantity}
-                        onChange={(e) =>
-                          updateQuantity(item.product._id, e.target.value)
-                        }
-                        className="w-20 px-2 py-1 border rounded-lg text-center focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      />
-                      <p className="w-28 text-right text-sm font-bold text-gray-900">
-                        {(
-                          (item.product.price || 0) * item.quantity
-                        ).toLocaleString()}{" "}
-                        FCFA
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => removeItem(item.product._id)}
-                        className="text-red-600 hover:text-red-700 p-2"
-                        title="Retirer"
+                  {items.map((item) => {
+                    const unitPrice = Number(item.unitPrice ?? item.product.price ?? 0) || 0;
+                    return (
+                      <div
+                        key={item.product._id}
+                        className="flex items-center gap-3 pb-3 border-b last:border-b-0"
                       >
-                        <FaTrash />
-                      </button>
-                    </div>
-                  ))}
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-semibold text-gray-900 truncate">
+                            {item.product.name}
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            Catalogue: {(item.product.price || 0).toLocaleString()} FCFA / unitǸ
+                          </p>
+                        </div>
+                        <input
+                          type="number"
+                          min="1"
+                          max={item.product.stock}
+                          value={item.quantity}
+                          onChange={(e) =>
+                            updateQuantity(item.product._id, e.target.value)
+                          }
+                          className="w-20 px-2 py-1 border rounded-lg text-center focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          title="QuantitǸ"
+                        />
+                        <input
+                          type="number"
+                          min="0"
+                          value={item.unitPrice}
+                          onChange={(e) => updateUnitPrice(item.product._id, e.target.value)}
+                          className="w-32 px-2 py-1 border rounded-lg text-right focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          title="Prix unitaire nǸgociǸ"
+                        />
+                        <p className="w-28 text-right text-sm font-bold text-gray-900">
+                          {(unitPrice * item.quantity).toLocaleString()} FCFA
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => removeItem(item.product._id)}
+                          className="text-red-600 hover:text-red-700 p-2"
+                          title="Retirer"
+                        >
+                          <FaTrash />
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -587,15 +618,26 @@ const CreateOrder = () => {
                   </select>
                 </div>
 
-                <label className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-                  <input
-                    type="checkbox"
-                    checked={form.isPaid}
-                    onChange={(e) => updateForm("isPaid", e.target.checked)}
-                    className="rounded"
-                  />
-                  Commande déjà payée
-                </label>
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    Statut paiement
+                  </label>
+                  <select
+                    value={form.paymentStatus}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      updateForm("paymentStatus", value);
+                      updateForm("isPaid", value === "paid");
+                    }}
+                    className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="pending">En attente</option>
+                    <option value="awaiting">En attente confirmation</option>
+                    <option value="paid">PayǸ</option>
+                    <option value="failed">�%chouǸ</option>
+                    <option value="refunded">RemboursǸ</option>
+                  </select>
+                </div>
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
@@ -606,6 +648,48 @@ const CreateOrder = () => {
                     value={form.promoCode}
                     onChange={(e) => updateForm("promoCode", e.target.value)}
                     placeholder="Optionnel"
+                    className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Livraison (FCFA)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={form.shippingCost}
+                      onChange={(e) => updateForm("shippingCost", e.target.value)}
+                      placeholder="Auto"
+                      className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Remise (FCFA)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={form.discount}
+                      onChange={(e) => updateForm("discount", e.target.value)}
+                      placeholder="0"
+                      className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    Notes internes
+                  </label>
+                  <textarea
+                    value={form.notes}
+                    onChange={(e) => updateForm("notes", e.target.value)}
+                    rows={3}
+                    placeholder="NǸgociation, conditions, etc."
                     className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
@@ -620,9 +704,20 @@ const CreateOrder = () => {
                   <span>Sous-total</span>
                   <span>{subtotal.toLocaleString()} FCFA</span>
                 </div>
+                <div className="flex justify-between">
+                  <span>Remise</span>
+                  <span>-{discount.toLocaleString()} FCFA</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Livraison</span>
+                  <span>{shipping.toLocaleString()} FCFA</span>
+                </div>
+                <div className="flex justify-between font-bold text-gray-900 border-t pt-2">
+                  <span>Total estimé</span>
+                  <span>{total.toLocaleString()} FCFA</span>
+                </div>
                 <p className="text-xs text-gray-500">
-                  Les frais de livraison et le total final sont calculés
-                  automatiquement par le serveur.
+                  Les prix unitaires modifiés sont appliqués à cette commande manuelle.
                 </p>
               </div>
 

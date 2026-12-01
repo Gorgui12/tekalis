@@ -59,7 +59,8 @@ const buildInvoiceData = (order, settings) => {
 
   const subtotal = lines.reduce((sum, l) => sum + l.total, 0);
   const shipping = Number(order?.shippingCost || 0);
-  const total = Number(order?.totalPrice || subtotal + shipping);
+  const discount = Number(order?.discount || 0);
+  const total = Number(order?.totalPrice ?? Math.max(0, subtotal - discount + shipping));
 
   const tax = settings?.tax || {};
   const taxEnabled = Boolean(tax.enabled) && Number(tax.rate) > 0;
@@ -71,6 +72,7 @@ const buildInvoiceData = (order, settings) => {
     lines,
     subtotal,
     shipping,
+    discount,
     total,
     taxEnabled,
     taxRate,
@@ -243,6 +245,9 @@ export const generateInvoicePdf = (order, settings = {}) => {
   };
 
   addTotalRow("Sous-total", money(data.subtotal));
+  if (data.discount > 0) {
+    addTotalRow("Remise", `- ${money(data.discount)}`, { color: [220, 38, 38] });
+  }
   addTotalRow("Livraison", data.shipping > 0 ? money(data.shipping) : "Offerte");
 
   if (data.taxEnabled) {

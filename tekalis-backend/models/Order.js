@@ -40,6 +40,21 @@ const orderSchema = new mongoose.Schema({
     type: Number,
     default: 0
   },
+
+  discount: {
+    type: Number,
+    default: 0
+  },
+
+  notes: {
+    type: String,
+    default: ""
+  },
+
+  isManual: {
+    type: Boolean,
+    default: false
+  },
   
   paymentMethod: { 
     type: String, 

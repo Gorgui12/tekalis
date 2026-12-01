@@ -108,6 +108,7 @@ const AdminOrderDetails = () => {
     0
   );
   const shipping = order?.shippingCost || 0;
+  const discount = order?.discount || 0;
 
   if (loading) {
     return (
@@ -263,6 +264,12 @@ const AdminOrderDetails = () => {
                   <span>Sous-total</span>
                   <span>{subtotal.toLocaleString()} FCFA</span>
                 </div>
+                {discount > 0 && (
+                  <div className="flex justify-between text-red-600">
+                    <span>Remise</span>
+                    <span>-{discount.toLocaleString()} FCFA</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-gray-700">
                   <span>Livraison</span>
                   <span>{shipping.toLocaleString()} FCFA</span>
@@ -271,6 +278,12 @@ const AdminOrderDetails = () => {
                   <span>Total</span>
                   <span>{order.totalPrice.toLocaleString()} FCFA</span>
                 </div>
+                {order.notes && (
+                  <div className="pt-3 mt-3 border-t text-sm text-gray-600 whitespace-pre-line">
+                    <p className="font-semibold text-gray-800 mb-1">Notes</p>
+                    {order.notes}
+                  </div>
+                )}
               </div>
             </div>
           </div>

@@ -15,6 +15,7 @@ const { getInactiveCategoryIds, isProductInInactiveCategory } = require("../util
 const EmailService = require("../services/emailService");
 const warrantyController = require("./warrantyController");
 const PricingService = require("../services/pricingService");
+const Settings = require("../models/Settings");
 
 // ===============================================
 // POST /api/v1/orders — Créer une commande
@@ -208,10 +209,9 @@ exports.createOrder = async (req, res) => {
 };
 
 // ===============================================
-// POST /api/v1/admin/orders — Créer une commande manuellement (Admin)
-// Permet à l'admin de saisir une commande au nom d'un client existant
-// (userId) ou d'un client invité (coordonnées saisies à la main).
-// Le prix est recalculé côté serveur, comme pour une commande client.
+// POST /api/v1/admin/orders �?" CrǸer une commande/facture manuelle (Admin)
+// Permet �� l'admin de saisir une commande au nom d'un client existant
+// ou invitǸ, avec possibilitǸ de nǸgocier prix, remise et livraison.
 // ===============================================
 exports.createManualOrder = async (req, res) => {
   try {
@@ -227,7 +227,11 @@ exports.createManualOrder = async (req, res) => {
       promoCode,
       status = "pending",
       isPaid = false,
-      products
+      paymentStatus,
+      products,
+      shippingCost,
+      discount,
+      notes
     } = req.body;
 
     if (!Array.isArray(products) || products.length === 0) {
@@ -244,7 +248,12 @@ exports.createManualOrder = async (req, res) => {
       return res.status(400).json({ message: "Mode de paiement invalide" });
     }
 
-    // ─── Client existant ou commande invité ─────────────────────────────────
+    const validPaymentStatuses = ["pending", "awaiting", "paid", "failed", "refunded"];
+    if (paymentStatus && !validPaymentStatuses.includes(paymentStatus)) {
+      return res.status(400).json({ message: "Statut de paiement invalide" });
+    }
+
+    // �"?�"?�"? Client existant ou commande invitǸ �"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?
     let user = null;
     if (userId) {
       user = await User.findById(userId).select("name email phone");
@@ -260,15 +269,27 @@ exports.createManualOrder = async (req, res) => {
 
     if (!name || !phone || !address) {
       return res.status(400).json({
-        message: "Le nom, le téléphone et l'adresse de livraison sont requis"
+        message: "Le nom, le tǸlǸphone et l'adresse de livraison sont requis"
       });
     }
 
-    // ─── Normalisation et vérification du stock ─────────────────────────────
-    const normalized = products.map(item => ({
-      product: item.product || item.productId,
-      quantity: Math.max(1, parseInt(item.quantity, 10) || 1)
-    }));
+    // �"?�"?�"? Normalisation et vǸrification du stock �"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?
+    const normalized = products.map(item => {
+      const rawPrice = item.price;
+      const hasCustomPrice = rawPrice !== undefined && rawPrice !== null && rawPrice !== "";
+      return {
+        product: item.product || item.productId,
+        quantity: Math.max(1, parseInt(item.quantity, 10) || 1),
+        customPrice: hasCustomPrice ? Number(rawPrice) : null
+      };
+    });
+
+    const invalidPrice = normalized.find(
+      item => item.customPrice !== null && (!Number.isFinite(item.customPrice) || item.customPrice < 0)
+    );
+    if (invalidPrice) {
+      return res.status(400).json({ message: "Prix de ligne invalide" });
+    }
 
     const productIds = normalized.map(p => p.product);
     const dbProducts = await Product.find({ _id: { $in: productIds } });
@@ -289,34 +310,69 @@ exports.createManualOrder = async (req, res) => {
       }
     }
     if (stockErrors.length > 0) {
-      return res.status(400).json({ message: "Problème de stock", errors: stockErrors });
+      return res.status(400).json({ message: "Probl��me de stock", errors: stockErrors });
     }
 
-    // ─── Recalcul du prix côté serveur ──────────────────────────────────────
+    // �"?�"?�"? Calcul des prix (override admin autorisǸ pour nǸgociation) �"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?�"?
     const validProducts = normalized.map(item => ({
       product: item.product,
       quantity: item.quantity,
-      price: productMap[item.product].price
+      price: Math.round(item.customPrice !== null ? item.customPrice : productMap[item.product].price)
     }));
 
-    const pricing = await PricingService.calculateOrderTotal(
-      validProducts,
-      promoCode,
-      user?._id || null
-    );
-    if (pricing.promoError) {
-      return res.status(400).json({ message: pricing.promoError });
+    const subtotal = validProducts.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+    let manualDiscount = Number(discount || 0);
+    let manualShipping = shippingCost !== undefined && shippingCost !== null && shippingCost !== ""
+      ? Number(shippingCost)
+      : null;
+
+    if (!Number.isFinite(manualDiscount) || manualDiscount < 0) {
+      return res.status(400).json({ message: "Remise invalide" });
     }
+    if (manualShipping !== null && (!Number.isFinite(manualShipping) || manualShipping < 0)) {
+      return res.status(400).json({ message: "Frais de livraison invalides" });
+    }
+
+    let promoDiscount = 0;
+    if (promoCode) {
+      const pricing = await PricingService.calculateOrderTotal(
+        validProducts.map(p => ({ ...p })),
+        promoCode,
+        user?._id || null
+      );
+      if (pricing.promoError) {
+        return res.status(400).json({ message: pricing.promoError });
+      }
+      promoDiscount = Number(pricing.discount || 0);
+      if (manualShipping === null) manualShipping = Number(pricing.shippingCost || 0);
+    }
+
+    if (manualShipping === null) {
+      const settings = await Settings.findById("site_settings").lean();
+      const freeThreshold = settings?.shipping?.freeShippingThreshold ?? 50000;
+      const standardCost = settings?.shipping?.standardCost ?? 2500;
+      manualShipping = subtotal >= freeThreshold ? 0 : standardCost;
+    }
+
+    const totalDiscount = Math.min(subtotal, Math.round(manualDiscount + promoDiscount));
+    const total = Math.max(0, Math.round(subtotal - totalDiscount + manualShipping));
+
+    const resolvedPaymentStatus = paymentStatus || (isPaid ? "paid" : "pending");
+    const resolvedIsPaid = resolvedPaymentStatus === "paid" || !!isPaid;
 
     const newOrder = new Order({
       user: user?._id || null,
       products: validProducts,
-      totalPrice: pricing.total,
-      shippingCost: pricing.shippingCost,
+      totalPrice: total,
+      shippingCost: Math.round(manualShipping),
+      discount: totalDiscount,
+      notes: String(notes || "").trim().slice(0, 2000),
+      isManual: true,
       paymentMethod,
-      paymentStatus: isPaid ? "paid" : "pending",
-      isPaid: !!isPaid,
-      paidAt: isPaid ? new Date() : undefined,
+      paymentStatus: resolvedPaymentStatus,
+      isPaid: resolvedIsPaid,
+      paidAt: resolvedIsPaid ? new Date() : undefined,
       status,
       deliveryName: name,
       deliveryPhone: phone,
@@ -356,7 +412,7 @@ exports.createManualOrder = async (req, res) => {
             usedBy: {
               user: user._id,
               usedAt: new Date(),
-              orderAmount: pricing.total
+              orderAmount: total
             }
           };
         }
