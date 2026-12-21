@@ -255,7 +255,7 @@ const generateQuotePdf = async (quote) => {
       font,
       color: muted
     });
-    pdfPage.drawText("contact@tekalis.com  /  +221 78 634 69 46", {
+    pdfPage.drawText("company@tekalis.com  /  +221 78 634 69 46", {
       x: MARGIN,
       y: 30,
       size: 8,

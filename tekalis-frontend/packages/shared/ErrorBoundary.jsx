@@ -139,7 +139,7 @@ class ErrorBoundary extends React.Component {
               <p className="text-sm text-gray-500">
                 Besoin d'aide ?{' '}
                 <a 
-                  href="mailto:support@tekalis.com" 
+                  href="mailto:company@tekalis.com" 
                   className="text-blue-600 hover:text-blue-700 font-semibold"
                 >
                   Contactez le support

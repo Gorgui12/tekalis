@@ -146,8 +146,8 @@ export default function CookiesPage() {
             <p className="opacity-90">
               Une question sur les cookies ou vos données personnelles ? Écrivez-nous
               à{" "}
-              <a href="mailto:contact@tekalis.com" className="underline hover:text-yellow-200">
-                contact@tekalis.com
+              <a href="mailto:company@tekalis.com" className="underline hover:text-yellow-200">
+                company@tekalis.com
               </a>
               .
             </p>

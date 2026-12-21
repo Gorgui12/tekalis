@@ -143,10 +143,10 @@ export default function RetoursPage() {
               Mon espace SAV
             </Link>
             <a
-              href="mailto:contact@tekalis.com"
+              href="mailto:company@tekalis.com"
               className="border-2 border-white text-white font-semibold px-8 py-3 rounded-lg hover:bg-white/10 transition"
             >
-              contact@tekalis.com
+              company@tekalis.com
             </a>
           </div>
         </div>

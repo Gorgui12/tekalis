@@ -249,7 +249,7 @@ const newsletterPage = (title, message) => `<!DOCTYPE html>
     </div>
     <div style="background:#0F172A;padding:20px;text-align:center;border-radius:0 0 12px 12px">
       <p style="margin:0;font-size:12px;color:#94A3B8">
-        <a href="mailto:${esc(process.env.CONTACT_EMAIL || "support@tekalis.com")}" style="color:#BFDBFE">${esc(process.env.CONTACT_EMAIL || "support@tekalis.com")}</a>
+        <a href="mailto:${esc(process.env.CONTACT_EMAIL || "company@tekalis.com")}" style="color:#BFDBFE">${esc(process.env.CONTACT_EMAIL || "company@tekalis.com")}</a>
       </p>
     </div>
   </div>

@@ -205,10 +205,10 @@ export default function CgvPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <a
-              href="mailto:contact@tekalis.com"
+              href="mailto:company@tekalis.com"
               className="bg-white text-blue-700 font-semibold px-8 py-3 rounded-lg hover:bg-blue-50 transition"
             >
-              contact@tekalis.com
+              company@tekalis.com
             </a>
             <a
               href="tel:+221786346946"

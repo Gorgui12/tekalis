@@ -1,4 +1,4 @@
-ï»¿"use client";
+"use client";
 
 import Link from "next/link";
 import {
@@ -26,22 +26,22 @@ const Footer = () => {
       <div className="container mx-auto px-4 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           
-          {/* Colonne 1 : Ã€ propos */}
+          {/* Colonne 1 : À propos */}
           <div>
             <h3 className="text-2xl font-bold font-display mb-4 text-brand-400">
               Tekalis
             </h3>
             <p className="text-surface-400 mb-4 leading-relaxed text-sm">
-              Votre boutique en ligne de confiance au SÃ©nÃ©gal, situÃ©e Ã  <strong className="text-surface-200">Fann, Dakar</strong>. 
-              Produits de qualitÃ©, livraison rapide dans toute la rÃ©gion de Dakar et service client exceptionnel.
-              SpÃ©cialiste en Ã©lectronique, informatique et high-tech depuis 2024.
+              Votre boutique en ligne de confiance au Sénégal, située à <strong className="text-surface-200">Fann, Dakar</strong>. 
+              Produits de qualité, livraison rapide dans toute la région de Dakar et service client exceptionnel.
+              Spécialiste en électronique, informatique et high-tech depuis 2024.
             </p>
             
             {/* Badges de confiance */}
             <div className="flex flex-wrap gap-3 mb-4">
               <div className="flex items-center gap-2 bg-white/5 border border-white/10 px-3 py-1.5 rounded-full text-sm">
                 <FaShieldAlt className="text-emerald-400" />
-                <span className="text-surface-300">Paiement sÃ©curisÃ©</span>
+                <span className="text-surface-300">Paiement sécurisé</span>
               </div>
               <div className="flex items-center gap-2 bg-white/5 border border-white/10 px-3 py-1.5 rounded-full text-sm">
                 <FaTruck className="text-brand-400" />
@@ -52,11 +52,11 @@ const Footer = () => {
             {/* Contact rapide */}
             <div className="space-y-2 text-sm">
               <a 
-                href="mailto:contact@tekalis.com" 
+                href="mailto:company@tekalis.com" 
                 className="flex items-center gap-2 text-surface-400 hover:text-brand-400 transition"
               >
                 <FaEnvelope className="text-brand-400" />
-                contact@tekalis.com
+                company@tekalis.com
               </a>
               <a 
                 href="tel:+221786346946" 
@@ -67,29 +67,29 @@ const Footer = () => {
               </a>
               <div className="flex items-start gap-2 text-surface-400">
                 <FaMapMarkerAlt className="text-rose-400 mt-1 flex-shrink-0" />
-                <span>Fann, Rue 14<br/>Dakar, SÃ©nÃ©gal<br/>BP 12345</span>
+                <span>Fann, Rue 14<br/>Dakar, Sénégal<br/>BP 12345</span>
               </div>
             </div>
           </div>
 
-          {/* Colonne 2 : CatÃ©gories populaires */}
+          {/* Colonne 2 : Catégories populaires */}
           <div>
             <h4 className="text-lg font-bold font-display mb-4 flex items-center gap-2">
               <span className="w-1 h-6 bg-brand-500 rounded-full"></span>
-              CatÃ©gories
+              Catégories
             </h4>
             <ul className="space-y-2.5">
               {[
                 { name: "Smartphones venant", path: "/category/smartphones" },
-                { name: "Smartphones scellÃ©s", path: "/category/smartphones-scelles" },
+                { name: "Smartphones scellés", path: "/category/smartphones-scelles" },
                 { name: "Ordinateurs venant", path: "/category/ordinateurs" },
-                { name: "Laptops scellÃ©s", path: "/category/laptops" },
+                { name: "Laptops scellés", path: "/category/laptops" },
                 { name: "Tablettes venant", path: "/category/tablettes" },
-                { name: "Tablettes scellÃ©es", path: "/category/tablettes-scelles" },
+                { name: "Tablettes scellées", path: "/category/tablettes-scelles" },
                 { name: "Gaming & Consoles", path: "/category/gaming" },
-                { name: "TV & Ã‰lectromÃ©nager", path: "/category/tv" },
-                { name: "Ã‰nergie solaire", path: "/category/energie-solaire" },
-                { name: "ðŸ’° Guides de prix", path: "/prix" },
+                { name: "TV & Électroménager", path: "/category/tv" },
+                { name: "Énergie solaire", path: "/category/energie-solaire" },
+                { name: "?? Guides de prix", path: "/prix" },
               ].map((item) => (
                 <li key={item.path}>
                   <Link href={item.path} 
@@ -109,7 +109,7 @@ const Footer = () => {
               Zones de livraison
             </h4>
             <ul className="space-y-2.5 text-sm">
-              {["Dakar Centre", "Dakar Plateau", "Fann - Mermoz", "SICAP - LibertÃ©", "Almadies - Yoff", "Parcelles Assainies", "Toute la rÃ©gion de Dakar"].map((zone) => (
+              {["Dakar Centre", "Dakar Plateau", "Fann - Mermoz", "SICAP - Liberté", "Almadies - Yoff", "Parcelles Assainies", "Toute la région de Dakar"].map((zone) => (
                 <li key={zone}>
                   <span className="text-surface-400">{zone}</span>
                 </li>
@@ -125,22 +125,22 @@ const Footer = () => {
               <p className="text-sm text-surface-400">
                 Lun - Ven: 8h - 19h<br/>
                 Sam: 9h - 17h<br/>
-                Dim: FermÃ©
+                Dim: Fermé
               </p>
             </div>
           </div>
 
-          {/* Colonne 4 : Newsletter & RÃ©seaux */}
+          {/* Colonne 4 : Newsletter & Réseaux */}
           <div id="newsletter">
             <h4 className="text-lg font-bold font-display mb-4 flex items-center gap-2">
               <span className="w-1 h-6 bg-brand-500 rounded-full"></span>
               Newsletter
             </h4>
             <p className="text-surface-400 mb-4 text-sm">
-              Inscrivez-vous pour recevoir nos offres exclusives et nouveautÃ©s !
+              Inscrivez-vous pour recevoir nos offres exclusives et nouveautés !
             </p>
 
-            {/* Formulaire newsletter â€” inscription rÃ©elle (double opt-in) */}
+            {/* Formulaire newsletter — inscription réelle (double opt-in) */}
             <NewsletterForm
               source="footer"
               dark
@@ -148,7 +148,7 @@ const Footer = () => {
               buttonClassName="w-full flex items-center justify-center px-6 py-3 rounded-xl font-bold transition bg-brand-500 text-white hover:bg-brand-600 disabled:opacity-60"
             />
 
-            {/* RÃ©seaux sociaux */}
+            {/* Réseaux sociaux */}
             <div>
               <h4 className="font-semibold mb-3 text-sm">Suivez-nous</h4>
               <div className="flex gap-3">
@@ -197,52 +197,52 @@ const Footer = () => {
         </div>
       </div>
 
-      {/* SÃ©parateur */}
+      {/* Séparateur */}
       <div className="h-px bg-gradient-to-r from-transparent via-surface-700 to-transparent"></div>
 
-      {/* Bas du footer - LÃ©gal */}
+      {/* Bas du footer - Légal */}
       <div className="container mx-auto px-4 py-6">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-surface-500">
           
           {/* Copyright */}
           <div className="flex items-center gap-2">
-            <span>Â© {currentYear} Tekalis.</span>
-            <span className="hidden sm:inline">Tous droits rÃ©servÃ©s.</span>
-            <span className="text-rose-400">Fait avec <FaHeart className="inline" size={12} /> au SÃ©nÃ©gal</span>
+            <span>© {currentYear} Tekalis.</span>
+            <span className="hidden sm:inline">Tous droits réservés.</span>
+            <span className="text-rose-400">Fait avec <FaHeart className="inline" size={12} /> au Sénégal</span>
           </div>
 
-          {/* Liens lÃ©gaux */}
+          {/* Liens légaux */}
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link href="/mentions-legales" 
               className="hover:text-brand-400 transition"
             >
-              Mentions lÃ©gales
+              Mentions légales
             </Link>
-            <span className="text-surface-700">â€¢</span>
+            <span className="text-surface-700">•</span>
             <Link href="/politique" 
               className="hover:text-brand-400 transition"
             >
-              Politique de confidentialitÃ©
+              Politique de confidentialité
             </Link>
-            <span className="text-surface-700">â€¢</span>
+            <span className="text-surface-700">•</span>
             <Link href="/cgv" 
               className="hover:text-brand-400 transition"
             >
               CGV
             </Link>
-            <span className="text-surface-700">â€¢</span>
+            <span className="text-surface-700">•</span>
             <Link href="/cookies" 
               className="hover:text-brand-400 transition"
             >
               Cookies
             </Link>
-            <span className="text-surface-700">â€¢</span>
+            <span className="text-surface-700">•</span>
             <button
               type="button"
               onClick={openConsentBanner}
               className="hover:text-brand-400 transition"
             >
-              GÃ©rer mes cookies
+              Gérer mes cookies
             </button>
           </div>
         </div>
@@ -266,7 +266,7 @@ const Footer = () => {
           "name": "Tekalis",
           "url": SITE_URL,
           "logo": `${SITE_URL}/og-image.png`,
-          "description": "Boutique en ligne au SÃ©nÃ©gal - Produits de qualitÃ©, livraison rapide",
+          "description": "Boutique en ligne au Sénégal - Produits de qualité, livraison rapide",
           "address": {
             "@type": "PostalAddress",
             "streetAddress": "Fann, Rue 14",
@@ -277,7 +277,7 @@ const Footer = () => {
             "@type": "ContactPoint",
             "telephone": "+221-78-634-69-46",
             "contactType": "Customer Service",
-            "email": "contact@tekalis.com",
+            "email": "company@tekalis.com",
             "availableLanguage": ["fr", "wo"]
           },
           "sameAs": [

@@ -182,7 +182,7 @@ export default function HomeSeoContent() {
             </li>
             <li className="flex items-center gap-3">
               <FaEnvelope className="text-brand-500 flex-shrink-0" aria-hidden="true" />
-              <a href="mailto:contact@tekalis.com" className="hover:text-brand-600 dark:hover:text-brand-400 transition">contact@tekalis.com</a>
+              <a href="mailto:company@tekalis.com" className="hover:text-brand-600 dark:hover:text-brand-400 transition">company@tekalis.com</a>
             </li>
             <li className="flex items-start gap-3">
               <FaClock className="text-amber-500 flex-shrink-0 mt-0.5" aria-hidden="true" />

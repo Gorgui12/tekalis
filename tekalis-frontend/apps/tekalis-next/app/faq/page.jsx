@@ -97,7 +97,7 @@ const faqCategories = [
       },
       {
         q: "Comment supprimer mon compte ?",
-        a: "Contactez-nous à contact@tekalis.com : votre compte et vos données seront supprimés conformément à notre politique de confidentialité.",
+        a: "Contactez-nous à company@tekalis.com : votre compte et vos données seront supprimés conformément à notre politique de confidentialité.",
       },
     ],
   },

@@ -33,8 +33,8 @@ const CONTACT_INFO = [
   {
     icon: <FaEnvelope />,
     label: "Email",
-    value: "contact@tekalis.com",
-    href: "mailto:contact@tekalis.com",
+    value: "company@tekalis.com",
+    href: "mailto:company@tekalis.com",
     color: "bg-brand-100 text-brand-600"
   },
   {

@@ -322,7 +322,7 @@ Le suffixe `1786915894592` est un `Date.now()` ajoute par `resolveUniqueSlug` (`
 
 ### Contact / NAP — `app/layout.jsx:65-143` (schema `LocalBusiness`, deja en base)
 - Adresse : `Fann, Rue 14`, Dakar, `BP 12345`, Senegal
-- Tel : `+221786346946` · Email : `contact@tekalis.com`
+- Tel : `+221786346946` · Email : `company@tekalis.com`
 - Horaires : Lun-Ven 08:00-19:00, Sam 09:00-17:00
 - Geo : `14.6928, -17.4467`
 - Devise : `XOF`

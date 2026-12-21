@@ -11,7 +11,7 @@ const frontendUrl = (process.env.FRONTEND_URL || "http://localhost:3000").replac
 // Replier sur frontendUrl n'est correct que si l'admin est montée sous le
 // même domaine — d'où la variable dédiée.
 const adminUrl = (process.env.ADMIN_URL || frontendUrl).replace(/\/+$/, "");
-const contactEmail = process.env.CONTACT_EMAIL || "contact@tekalis.com";
+const contactEmail = process.env.CONTACT_EMAIL || "company@tekalis.com";
 // Doit rester aligné avec le site (tel:+221786346946 dans layout.jsx,
 // Footer, pages légales, llms.txt). Un numéro différent dans les emails
 // envoie le client vers un service qui ne répond pas.
@@ -526,7 +526,7 @@ const htmlToText = (html) => {
 // externe ni JavaScript.
 const landingPage = (title, message, { linkText, linkUrl } = {}) => {
   const site = process.env.SITE_NAME || "Tekalis";
-  const contact = process.env.CONTACT_EMAIL || "contact@tekalis.com";
+  const contact = process.env.CONTACT_EMAIL || "company@tekalis.com";
   const cta = linkUrl
     ? `<p style="margin:24px 0 0">
          <a href="${esc(linkUrl)}"

@@ -1,49 +1,49 @@
-ï»¿import Link from "next/link";
+import Link from "next/link";
 import { FaMapMarkerAlt, FaPhone, FaEnvelope, FaClock, FaCheckCircle, FaShieldAlt, FaTruck, FaMoneyBillWave } from "react-icons/fa";
 
 export const metadata = {
   title: {
-    absolute: 'Ã€ propos de Tekalis â€” Boutique Ã©lectronique Ã  Dakar',
+    absolute: 'À propos de Tekalis — Boutique électronique à Dakar',
   },
   description:
-    'Boutique en ligne du SÃ©nÃ©gal : Tekalis livre vos produits Ã©lectroniques Ã  Dakar Fann. Paiement Ã  la livraison ou par Wave, garantie incluse.',
+    'Boutique en ligne du Sénégal : Tekalis livre vos produits électroniques à Dakar Fann. Paiement à la livraison ou par Wave, garantie incluse.',
   alternates: { canonical: 'https://tekalis.com/apropos' },
   openGraph: {
-    title: 'Ã€ propos de Tekalis | Boutique Ã‰lectronique Dakar',
-    description: 'Boutique en ligne fiable : produits Ã©lectroniques Ã  Dakar Fann, paiement Ã  la livraison ou par Wave, garantie incluse.',
+    title: 'À propos de Tekalis | Boutique Électronique Dakar',
+    description: 'Boutique en ligne fiable : produits électroniques à Dakar Fann, paiement à la livraison ou par Wave, garantie incluse.',
     url: 'https://tekalis.com/apropos',
-    siteName: 'Tekalis SÃ©nÃ©gal',
+    siteName: 'Tekalis Sénégal',
     locale: 'fr_SN',
   },
 };
 
 const engagements = [
-  { icon: <FaMoneyBillWave />, title: "Paiement Ã  la livraison", text: "Payez en espÃ¨ces ou par Wave / Orange Money / Free Money Ã  la rÃ©ception de votre produit." },
-  { icon: <FaShieldAlt />, title: "Produits garantis", text: "Chaque commande bÃ©nÃ©ficie de la garantie constructeur et d'un SAV rÃ©actif depuis votre espace client." },
-  { icon: <FaTruck />, title: "Livraison rapide", text: "24 Ã  48 heures Ã  Dakar et sa rÃ©gion, 2 Ã  5 jours dans les autres rÃ©gions du SÃ©nÃ©gal, avec suivi et paiement Ã  la rÃ©ception." },
-  { icon: <FaCheckCircle />, title: "Avis clients disponibles", text: "Note moyenne et avis vÃ©rifiÃ©s de nos clients, affichÃ©s sur chaque fiche produit aprÃ¨s leurs achats." },
+  { icon: <FaMoneyBillWave />, title: "Paiement à la livraison", text: "Payez en espèces ou par Wave / Orange Money / Free Money à la réception de votre produit." },
+  { icon: <FaShieldAlt />, title: "Produits garantis", text: "Chaque commande bénéficie de la garantie constructeur et d'un SAV réactif depuis votre espace client." },
+  { icon: <FaTruck />, title: "Livraison rapide", text: "24 à 48 heures à Dakar et sa région, 2 à 5 jours dans les autres régions du Sénégal, avec suivi et paiement à la réception." },
+  { icon: <FaCheckCircle />, title: "Avis clients disponibles", text: "Note moyenne et avis vérifiés de nos clients, affichés sur chaque fiche produit après leurs achats." },
 ];
 
 export default function AProposPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-16">
-      <h1 className="text-3xl md:text-4xl font-bold mb-4">Ã€ propos de Tekalis</h1>
-      <p className="text-sm text-gray-400 mb-6">DerniÃ¨re mise Ã  jour : 22 septembre 2026</p>
+      <h1 className="text-3xl md:text-4xl font-bold mb-4">À propos de Tekalis</h1>
+      <p className="text-sm text-gray-400 mb-6">Dernière mise à jour : 22 septembre 2026</p>
 
       <p className="text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
-        Tekalis est une <strong>boutique en ligne basÃ©e Ã  Dakar Fann (SÃ©nÃ©gal)</strong>, spÃ©cialisÃ©e
-        dans l&apos;Ã©lectronique, l&apos;informatique et le high-tech. Depuis notre lancement,
-        nous aidons les clients Ã  Dakar et dans tout le SÃ©nÃ©gal Ã  acheter smartphones, ordinateurs
-        portables, tÃ©lÃ©viseurs, consoles de jeu et Ã©lectromÃ©nager au meilleur prix, sans les
+        Tekalis est une <strong>boutique en ligne basée à Dakar Fann (Sénégal)</strong>, spécialisée
+        dans l&apos;électronique, l&apos;informatique et le high-tech. Depuis notre lancement,
+        nous aidons les clients à Dakar et dans tout le Sénégal à acheter smartphones, ordinateurs
+        portables, téléviseurs, consoles de jeu et électroménager au meilleur prix, sans les
         risques habituels du commerce en ligne.
       </p>
 
       <p className="text-gray-600 dark:text-gray-400 leading-relaxed mb-8">
-        Notre spÃ©cialitÃ© : l&apos;achat en ligne <strong>en toute confiance</strong>. Vous commandez
-        depuis le catalogue, nous prÃ©parons votre colis en 2 Ã  4 heures, et vous rÃ©glez
-        <strong> Ã  la livraison</strong> en espÃ¨ces ou par mobile money (Wave, Orange Money,
-        Free Money) devant votre livreur, aprÃ¨s vÃ©rification du produit. Nos conseillers
-        vous accompagnent par tÃ©lÃ©phone et WhatsApp pour choisir le bon modÃ¨le selon votre budget.
+        Notre spécialité : l&apos;achat en ligne <strong>en toute confiance</strong>. Vous commandez
+        depuis le catalogue, nous préparons votre colis en 2 à 4 heures, et vous réglez
+        <strong> à la livraison</strong> en espèces ou par mobile money (Wave, Orange Money,
+        Free Money) devant votre livreur, après vérification du produit. Nos conseillers
+        vous accompagnent par téléphone et WhatsApp pour choisir le bon modèle selon votre budget.
       </p>
 
       <h2 className="text-2xl font-bold mb-3">Nos engagements</h2>
@@ -61,12 +61,12 @@ export default function AProposPage() {
 
       <h2 className="text-2xl font-bold mb-3">Ce que vous trouverez chez nous</h2>
       <p className="text-gray-600 dark:text-gray-400 leading-relaxed mb-6">
-        Notre catalogue couvre les produits Ã©lectroniques et high-tech les plus demandÃ©s :
+        Notre catalogue couvre les produits électroniques et high-tech les plus demandés :
         <Link href="/category/smartphones" className="text-brand-600 hover:underline"> smartphones</Link>,
         <Link href="/category/ordinateurs" className="text-brand-600 hover:underline"> ordinateurs portables</Link>,
-        <Link href="/category/tv" className="text-brand-600 hover:underline"> tÃ©lÃ©viseurs</Link>,
+        <Link href="/category/tv" className="text-brand-600 hover:underline"> téléviseurs</Link>,
         <Link href="/category/gaming" className="text-brand-600 hover:underline"> gaming et consoles</Link>,
-        <Link href="/category/electromenager" className="text-brand-600 hover:underline"> Ã©lectromÃ©nager</Link> et
+        <Link href="/category/electromenager" className="text-brand-600 hover:underline"> électroménager</Link> et
         <Link href="/category/climatiseurs" className="text-brand-600 hover:underline"> climatiseurs</Link>.
         Avant d&apos;acheter, consultez nos{" "}
         <Link href="/prix" className="text-brand-600 hover:underline">guides de prix</Link>,
@@ -76,17 +76,17 @@ export default function AProposPage() {
 
       <h2 className="text-2xl font-bold mb-3">Contactez-nous</h2>
       <p className="text-gray-600 dark:text-gray-400 leading-relaxed mb-6">
-        Vous avez une question sur un produit, une commande ou une garantie ? Notre Ã©quipe vous
-        rÃ©pond du lundi au samedi. Passez nous voir, appelez-nous ou Ã©crivez-nous â€”{" "}
+        Vous avez une question sur un produit, une commande ou une garantie ? Notre équipe vous
+        répond du lundi au samedi. Passez nous voir, appelez-nous ou écrivez-nous —{" "}
         <Link href="/contact" className="text-brand-600 hover:underline">voir toutes les options de contact</Link>.
       </p>
 
       <div className="rounded-2xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 p-6 mb-8">
-        <h3 className="font-bold text-gray-900 dark:text-white mb-4">Boutique Tekalis â€” Dakar Fann</h3>
+        <h3 className="font-bold text-gray-900 dark:text-white mb-4">Boutique Tekalis — Dakar Fann</h3>
         <ul className="space-y-2 text-sm text-gray-700 dark:text-gray-300">
           <li className="flex items-center gap-3">
             <FaMapMarkerAlt className="text-rose-500 flex-shrink-0" aria-hidden="true" />
-            Fann, Rue 14, Dakar, SÃ©nÃ©gal (BP 12345)
+            Fann, Rue 14, Dakar, Sénégal (BP 12345)
           </li>
           <li className="flex items-center gap-3">
             <FaPhone className="text-emerald-500 flex-shrink-0" aria-hidden="true" />
@@ -94,11 +94,11 @@ export default function AProposPage() {
           </li>
           <li className="flex items-center gap-3">
             <FaEnvelope className="text-brand-500 flex-shrink-0" aria-hidden="true" />
-            <a href="mailto:contact@tekalis.com" className="hover:text-brand-600 transition">contact@tekalis.com</a>
+            <a href="mailto:company@tekalis.com" className="hover:text-brand-600 transition">company@tekalis.com</a>
           </li>
           <li className="flex items-start gap-3">
             <FaClock className="text-amber-500 flex-shrink-0 mt-0.5" aria-hidden="true" />
-            <span>Lun - Ven : 8h - 19h Â· Sam : 9h - 17h Â· Dim : fermÃ©</span>
+            <span>Lun - Ven : 8h - 19h · Sam : 9h - 17h · Dim : fermé</span>
           </li>
         </ul>
       </div>

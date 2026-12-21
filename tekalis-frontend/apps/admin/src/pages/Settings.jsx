@@ -20,7 +20,7 @@ const INITIAL = {
   siteDescription: "",
   logo: "",
   favicon: "",
-  contactEmail: "contact@tekalis.com",
+  contactEmail: "company@tekalis.com",
   contactPhone: "",
   contactAddress: "",
   socialLinks: {

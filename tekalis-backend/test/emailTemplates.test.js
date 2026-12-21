@@ -13,7 +13,7 @@ process.env.SITE_NAME = "Tekalis";
 process.env.FRONTEND_URL = "https://tekalis.com";
 process.env.BACKEND_URL = "https://api.tekalis.com";
 process.env.ADMIN_URL = "https://admin.tekalis.com";
-process.env.CONTACT_EMAIL = "contact@tekalis.com";
+process.env.CONTACT_EMAIL = "company@tekalis.com";
 process.env.STORE_PHONE = "221786346946";
 
 const test = require("node:test");

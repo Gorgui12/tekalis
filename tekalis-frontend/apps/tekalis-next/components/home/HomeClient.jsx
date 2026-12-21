@@ -36,7 +36,7 @@ const HOME_SCHEMA = {
   logo: 'https://tekalis.com/logo.png',
   image: 'https://tekalis.com/og-image.png',
   telephone: '+221786346946',
-  email: 'contact@tekalis.com',
+  email: 'company@tekalis.com',
   priceRange: '$$',
   currenciesAccepted: 'XOF',
   paymentAccepted: 'Cash, Mobile Money, Wave, Orange Money',

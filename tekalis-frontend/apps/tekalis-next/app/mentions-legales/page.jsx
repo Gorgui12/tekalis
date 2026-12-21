@@ -23,10 +23,10 @@ const sections = [
         <ul className="space-y-1.5 text-gray-700">
           <li><strong>Nom commercial :</strong> Tekalis</li>
           <li><strong>Forme juridique :</strong> Activité commerciale enregistrée, Sénégal</li>
-          <li><strong>Numéro d'identification :</strong> NINEA / RCCM disponible sur demande à l'adresse <span className="text-blue-600">contact@tekalis.com</span></li>
+          <li><strong>Numéro d'identification :</strong> NINEA / RCCM disponible sur demande à l'adresse <span className="text-blue-600">company@tekalis.com</span></li>
           <li><strong>Adresse :</strong> Fann, Rue 14, Dakar, Sénégal</li>
           <li><strong>Site web :</strong> https://tekalis.com</li>
-          <li><strong>Email :</strong> contact@tekalis.com</li>
+          <li><strong>Email :</strong> company@tekalis.com</li>
           <li><strong>Téléphone :</strong> +221 78 634 69 46</li>
           <li><strong>Responsable de la publication :</strong> La direction de Tekalis</li>
         </ul>
@@ -179,11 +179,11 @@ export default function MentionsLegalesPage() {
               <span className="text-sm">Fann, Rue 14, Dakar</span>
             </div>
             <a
-              href="mailto:contact@tekalis.com"
+              href="mailto:company@tekalis.com"
               className="flex items-center gap-3 bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 hover:bg-white/20 transition"
             >
               <FaEnvelope className="text-yellow-300 flex-shrink-0" />
-              <span className="text-sm">contact@tekalis.com</span>
+              <span className="text-sm">company@tekalis.com</span>
             </a>
             <a
               href="tel:+221786346946"

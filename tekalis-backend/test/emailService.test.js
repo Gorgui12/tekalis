@@ -67,7 +67,7 @@ test("un texte fourni explicitement n'est pas écrasé", async () => {
 
 // ── Reply-To ─────────────────────────────────────────────────────────────────
 test("le Reply-To reprend CONTACT_EMAIL", async () => {
-  process.env.CONTACT_EMAIL = "contact@tekalis.com";
+  process.env.CONTACT_EMAIL = "company@tekalis.com";
   delete process.env.EMAIL_REPLY_TO;
 
   stubSuccess();
@@ -75,13 +75,13 @@ test("le Reply-To reprend CONTACT_EMAIL", async () => {
 
   assert.equal(
     captured.replyTo,
-    "contact@tekalis.com",
+    "company@tekalis.com",
     "les réponses du clientiraient dans la boîte technique"
   );
 });
 
 test("EMAIL_REPLY_TO l'emporte sur CONTACT_EMAIL", async () => {
-  process.env.CONTACT_EMAIL = "contact@tekalis.com";
+  process.env.CONTACT_EMAIL = "company@tekalis.com";
   process.env.EMAIL_REPLY_TO = "sav@tekalis.com";
 
   stubSuccess();
@@ -101,7 +101,7 @@ test("sans CONTACT_EMAIL, le Reply-To retombe sur la boîte d'envoi", async () =
 
   assert.equal(captured.replyTo, "no-reply@tekalis.com");
 
-  process.env.CONTACT_EMAIL = "contact@tekalis.com";
+  process.env.CONTACT_EMAIL = "company@tekalis.com";
 });
 
 // ── Repli en file ────────────────────────────────────────────────────────────

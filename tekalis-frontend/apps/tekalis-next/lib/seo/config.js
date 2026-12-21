@@ -39,7 +39,7 @@ export const LOGO_URL = '/og-image.png';
 // Identifiants de contact, repris de app/layout.jsx (schema LocalBusiness).
 export const CONTACT = {
   telephone: '+221786346946',
-  email: 'contact@tekalis.com',
+  email: 'company@tekalis.com',
   streetAddress: 'Fann, Rue 14',
   addressLocality: 'Dakar',
   addressRegion: 'Dakar',
