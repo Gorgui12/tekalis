@@ -96,8 +96,8 @@ const ArticleCard = ({ article, variant = "default", featured = false }) => {
         featured ? "md:col-span-2 md:row-span-2" : ""
       }`}
     >
-      <div className="relative">
-        <div className={`${featured ? "aspect-video md:aspect-[21/9]" : "aspect-video"} bg-surface-200 dark:bg-surface-700 skeleton`}>
+      <div className="relative overflow-hidden">
+        <div className={`${featured ? "aspect-video md:aspect-[21/9]" : "aspect-square"} bg-surface-200 dark:bg-surface-700 skeleton`}>
           {article.coverImage?.url || article.image ? (
             <img
               src={article.coverImage?.url || article.image}
@@ -111,7 +111,7 @@ const ArticleCard = ({ article, variant = "default", featured = false }) => {
         
         {/* Category Badge */}
         <div className="absolute top-3 left-3">
-          <span className={`${cat.color} px-3 py-1 rounded-full text-xs font-bold uppercase inline-flex items-center gap-1 backdrop-blur-sm`}>
+          <span className={`${cat.color} px-3 py-1 rounded-full text-xs font-bold uppercase inline-flex items-center gap-1`}>
             <span>{cat.icon}</span>
             {cat.label}
           </span>
@@ -128,7 +128,7 @@ const ArticleCard = ({ article, variant = "default", featured = false }) => {
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
       </div>
 
-      <div className={`p-5 ${featured ? "md:p-6" : ""}`}>
+      <div className={`p-5 ${featured ? "md:p-6" : ""} min-h-[300px]`}>
         <h3 className={`${
           featured ? "text-xl md:text-2xl" : "text-lg"
         } font-bold text-surface-900 dark:text-white mb-2 line-clamp-2 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition`}>
@@ -164,6 +164,10 @@ const ArticleCard = ({ article, variant = "default", featured = false }) => {
           <span className="flex items-center gap-1">
             <FaEye />
             {article.viewCount}
+          </span>
+          <span className="flex items-center gap-1">
+            <FaUser />
+            {article.author?.name}
           </span>
         </div>
 
