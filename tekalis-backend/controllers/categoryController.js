@@ -87,9 +87,10 @@ exports.getProductsByCategory = async (req, res) => {
       filter.stock = { $gt: 0 };
     }
 
-    // Exclure les produits rattachés à une catégorie inactive
-    const inactiveCategoryIds = await getInactiveCategoryIds();
-    applyActiveCategoryFilter(filter, inactiveCategoryIds);
+    // On ne filtre pas les produits par catégorie inactive ici car
+    // la catégorie courante est déjà vérifiée comme étant active (line 28).
+    // Le filtre par catégorie inactive s'applique seulement sur la liste
+    // publique générale (/products) pour masher les produits orphelins.
 
     // Tri
     let sortOption = {};

@@ -79,7 +79,7 @@ async function getCategoryBySlug(slug) {
 
 async function getProductsByCategory(categoryId) {
   try {
-    const data = await serverFetch(`/products?category=${categoryId}&limit=200`);
+    const data = await serverFetch(`/products?category=${categoryId}&limit=200&includeInactiveCategories=true`);
     return data?.data || data?.products || (Array.isArray(data) ? data : []);
   } catch {
     return [];

@@ -146,6 +146,8 @@ const listProducts = async (req, res, { includeInactiveCategories = false } = {}
     }
 
     // Exclure les produits rattachés à une catégorie inactive (vue publique)
+    // Sauf si la requête provient d'une page catégorie où on veut voir
+    // tous les produits de cette catégorie active.
     if (!includeInactiveCategories) {
       const inactiveCategoryIds = await getInactiveCategoryIds();
       applyActiveCategoryFilter(filter, inactiveCategoryIds);
