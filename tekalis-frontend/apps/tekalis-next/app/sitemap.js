@@ -67,12 +67,24 @@ async function fetchAllCategories() {
 }
 
 async function fetchAllArticles() {
-  const res = await fetch(`${API_BASE}/articles?limit=200&fields=slug,updatedAt`, {
-    next: { revalidate: 3600 },
-  });
-  if (!res.ok) throw new Error(`Articles fetch failed: ${res.status}`);
-  const data = await res.json();
-  return (data?.articles || data?.data || []).filter((a) => a.slug);
+  const articles = [];
+  let page = 1;
+
+  while (true) {
+    const url = `${API_BASE}/articles?limit=200&page=${page}&fields=slug,updatedAt&status=published`;
+    const res = await fetch(url, { next: { revalidate: 3600 } });
+    if (!res.ok) throw new Error(`Articles fetch failed: ${res.status}`);
+    const data = await res.json();
+    const items = data?.data || data?.articles || (Array.isArray(data) ? data : []);
+    if (!Array.isArray(items) || items.length === 0) break;
+    articles.push(...items);
+
+    const totalPages = data?.pagination?.totalPages;
+    if (typeof totalPages === 'number' && page >= totalPages) break;
+    page += 1;
+  }
+
+  return articles.filter((a) => a && a.slug);
 }
 
 export default async function sitemap() {
