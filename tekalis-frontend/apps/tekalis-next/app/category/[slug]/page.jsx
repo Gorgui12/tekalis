@@ -93,7 +93,7 @@ async function getCategoryBySlug(slug) {
       if (cat.children) acc.push(...cat.children);
       return acc;
     }, []);
-    return flat.find((c) => c.slug === slug) || null;
+    return flat.find((c) => c.slug === slug && c.isActive !== false) || null;
   } catch {
     // API indisponible (build Vercel, rate-limit 429, cold start Render) :
     // on ne doit PAS retourner 404 ici — la page se rend avec le repli SEO

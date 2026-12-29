@@ -22,7 +22,11 @@ Welcome to Tekalis. The catalogue and store pages below are organized by product
 - [Gaming](https://tekalis.com/category/gaming): Gaming PCs, consoles and accessories.
 - [TV](https://tekalis.com/category/tv): TVs and home-cinema equipment.
 - [Home appliances](https://tekalis.com/category/electromenager): Household appliances.
-- [Air conditioners](https://tekalis.com/category/climatiseurs): Air-conditioning units.
+- [Air conditioners](https://tekalis.com/category/climatisation): Air-conditioning units.
+- [Desktop PCs](https://tekalis.com/category/pc-bureau): Desktop towers, mini PCs, all-in-ones and monitors.
+- [Security](https://tekalis.com/category/securite): Surveillance cameras, alarms and video door phones.
+- [Supplies](https://tekalis.com/category/consommables): Toners, ink cartridges, A4 paper and labels.
+- [Photo, video and multimedia](https://tekalis.com/category/divertissement): Cameras, webcams, streaming devices and projectors.
 - [Solar energy](https://tekalis.com/category/energie-solaire): Solar panels and energy systems.
 - [Accessories](https://tekalis.com/category/accessoires): Cables, chargers and tech accessories.
 - [Audio](https://tekalis.com/category/audio): Headphones, speakers and audio gear.

@@ -67,7 +67,7 @@ export default function AProposPage() {
         <Link href="/category/tv" className="text-brand-600 hover:underline"> téléviseurs</Link>,
         <Link href="/category/gaming" className="text-brand-600 hover:underline"> gaming et consoles</Link>,
         <Link href="/category/electromenager" className="text-brand-600 hover:underline"> électroménager</Link> et
-        <Link href="/category/climatiseurs" className="text-brand-600 hover:underline"> climatiseurs</Link>.
+        <Link href="/category/climatisation" className="text-brand-600 hover:underline"> climatiseurs</Link>.
         Avant d&apos;acheter, consultez nos{" "}
         <Link href="/prix" className="text-brand-600 hover:underline">guides de prix</Link>,
         notre <Link href="/blog" className="text-brand-600 hover:underline">blog tech</Link>

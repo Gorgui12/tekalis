@@ -117,6 +117,26 @@ const nextConfig = {
         destination: '/configurateur-solaire',
         permanent: true,
       },
+      {
+        source: '/category/climatiseurs',
+        destination: '/category/climatisation',
+        permanent: true,
+      },
+      {
+        source: '/category/climatiseurs/',
+        destination: '/category/climatisation',
+        permanent: true,
+      },
+      {
+        source: '/category/multimedia',
+        destination: '/category/divertissement',
+        permanent: true,
+      },
+      {
+        source: '/category/multimedia/',
+        destination: '/category/divertissement',
+        permanent: true,
+      },
 
       // Anciens slugs d'iPhone renommés ou supprimés lors de la sync de l'affiche
       ...[

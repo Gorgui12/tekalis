@@ -11,24 +11,37 @@ import {
   FaBox, FaMapMarkerAlt, FaCog, FaSignOutAlt,
   FaChevronDown, FaChevronRight, FaHome, FaNewspaper, FaEnvelope,
   FaTachometerAlt, FaMobileAlt, FaLaptop, FaGamepad, FaTv,
-  FaThermometerHalf, FaHeadphones, FaWrench, FaSun, FaTag,
-  FaChevronUp, FaFileInvoiceDollar
+  FaHeadphones, FaWrench, FaSun, FaTag, FaShieldAlt,
+  FaChevronUp, FaFileInvoiceDollar, FaDesktop, FaTabletAlt,
+  FaVideo, FaWind, FaFan, FaBicycle, FaWifi, FaMicrochip,
+  FaPrint, FaPlug
 } from "react-icons/fa";
 import { useToast } from "@/components/shared/ToastProvider";
 import { ThemeToggle } from "@/components/shared/ThemeProvider";
 import useAuth from "@/lib/hooks/useAuth";
 
 const CATEGORIES = [
-  { name: "Smartphones venant",  path: "/category/smartphones",         icon: <FaMobileAlt />,      color: "text-amber-500",   bg: "bg-amber-50 dark:bg-amber-900/20" },
-  { name: "Smartphones scellés", path: "/category/smartphones-scelles", icon: <FaMobileAlt />,      color: "text-emerald-500", bg: "bg-emerald-50 dark:bg-emerald-900/20" },
-  { name: "Ordinateurs venant",  path: "/category/ordinateurs",         icon: <FaLaptop />,         color: "text-orange-500",  bg: "bg-orange-50 dark:bg-orange-900/20" },
-  { name: "Laptops scellés",     path: "/category/laptops",             icon: <FaLaptop />,         color: "text-sky-500",     bg: "bg-sky-50 dark:bg-sky-900/20" },
-  { name: "Tablettes venant",    path: "/category/tablettes",           icon: <FaMobileAlt />,      color: "text-violet-500",  bg: "bg-violet-50 dark:bg-violet-900/20" },
-  { name: "Tablettes scellées",  path: "/category/tablettes-scelles",   icon: <FaMobileAlt />,      color: "text-fuchsia-500", bg: "bg-fuchsia-50 dark:bg-fuchsia-900/20" },
-  { name: "Gaming",              path: "/category/gaming",              icon: <FaGamepad />,        color: "text-rose-500",    bg: "bg-rose-50 dark:bg-rose-900/20" },
-  { name: "TV & Audio",          path: "/category/tv",                  icon: <FaTv />,             color: "text-red-500",     bg: "bg-red-50 dark:bg-red-900/20" },
-  { name: "Electromenager",      path: "/category/electromenager",      icon: <FaThermometerHalf />,color: "text-amber-600",   bg: "bg-amber-50 dark:bg-amber-900/20" },
-  { name: "Energie Solaire",     path: "/category/energie-solaire",     icon: <FaSun />,            color: "text-yellow-500",  bg: "bg-yellow-50 dark:bg-yellow-900/20" },
+  { name: "Smartphones venant",        path: "/category/smartphones",         icon: <FaMobileAlt />,  color: "text-amber-500",   bg: "bg-amber-50 dark:bg-amber-900/20" },
+  { name: "Smartphones scellés",       path: "/category/smartphones-scelles", icon: <FaMobileAlt />,  color: "text-emerald-500", bg: "bg-emerald-50 dark:bg-emerald-900/20" },
+  { name: "Ordinateurs venant",        path: "/category/ordinateurs",         icon: <FaLaptop />,     color: "text-orange-500",  bg: "bg-orange-50 dark:bg-orange-900/20" },
+  { name: "Laptops scellés",           path: "/category/laptops",             icon: <FaLaptop />,     color: "text-sky-500",     bg: "bg-sky-50 dark:bg-sky-900/20" },
+  { name: "PC de bureau",              path: "/category/pc-bureau",           icon: <FaDesktop />,    color: "text-indigo-500",  bg: "bg-indigo-50 dark:bg-indigo-900/20" },
+  { name: "Tablettes venant",          path: "/category/tablettes",           icon: <FaTabletAlt />,  color: "text-violet-500",  bg: "bg-violet-50 dark:bg-violet-900/20" },
+  { name: "Tablettes scellées",        path: "/category/tablettes-scelles",   icon: <FaTabletAlt />,  color: "text-fuchsia-500", bg: "bg-fuchsia-50 dark:bg-fuchsia-900/20" },
+  { name: "Gaming",                    path: "/category/gaming",              icon: <FaGamepad />,    color: "text-rose-500",    bg: "bg-rose-50 dark:bg-rose-900/20" },
+  { name: "Audio",                     path: "/category/audio",               icon: <FaHeadphones />, color: "text-purple-500",  bg: "bg-purple-50 dark:bg-purple-900/20" },
+  { name: "TV & Téléviseurs",          path: "/category/tv",                  icon: <FaTv />,         color: "text-red-500",     bg: "bg-red-50 dark:bg-red-900/20" },
+  { name: "Photo, Vidéo & Multimédia", path: "/category/divertissement",      icon: <FaVideo />,      color: "text-pink-500",    bg: "bg-pink-50 dark:bg-pink-900/20" },
+  { name: "Électroménager",            path: "/category/electromenager",      icon: <FaPlug />,       color: "text-amber-600",   bg: "bg-amber-50 dark:bg-amber-900/20" },
+  { name: "Climatisation",             path: "/category/climatisation",       icon: <FaWind />,       color: "text-cyan-500",    bg: "bg-cyan-50 dark:bg-cyan-900/20" },
+  { name: "Ventilation",               path: "/category/ventilation",         icon: <FaFan />,        color: "text-teal-500",    bg: "bg-teal-50 dark:bg-teal-900/20" },
+  { name: "Énergie solaire",           path: "/category/energie-solaire",     icon: <FaSun />,        color: "text-yellow-500",  bg: "bg-yellow-50 dark:bg-yellow-900/20" },
+  { name: "Mobilité électrique",       path: "/category/mobilite",            icon: <FaBicycle />,    color: "text-lime-600",    bg: "bg-lime-50 dark:bg-lime-900/20" },
+  { name: "Sécurité",                  path: "/category/securite",            icon: <FaShieldAlt />,  color: "text-slate-600",   bg: "bg-slate-50 dark:bg-slate-900/20" },
+  { name: "Réseau",                    path: "/category/reseau",              icon: <FaWifi />,       color: "text-blue-500",    bg: "bg-blue-50 dark:bg-blue-900/20" },
+  { name: "Informatique",              path: "/category/informatique",        icon: <FaMicrochip />,  color: "text-sky-600",     bg: "bg-sky-50 dark:bg-sky-900/20" },
+  { name: "Consommables",              path: "/category/consommables",        icon: <FaPrint />,      color: "text-stone-600",   bg: "bg-stone-50 dark:bg-stone-900/20" },
+  { name: "Accessoires",               path: "/category/accessoires",         icon: <FaWrench />,     color: "text-orange-600",  bg: "bg-orange-50 dark:bg-orange-900/20" },
 ];
 
 const Navbar = () => {
@@ -137,7 +150,7 @@ const Navbar = () => {
                 </button>
 
                 {categoriesOpen && (
-                  <div className="absolute top-full left-0 mt-2 w-72 bg-white dark:bg-surface-800 rounded-2xl shadow-elevated border border-surface-200 dark:border-surface-700 py-2 z-50">
+                  <div className="absolute top-full left-0 mt-2 w-[34rem] max-w-[92vw] bg-white dark:bg-surface-800 rounded-2xl shadow-elevated border border-surface-200 dark:border-surface-700 py-2 z-50">
                     <Link href="/configurateur-solaire" className="flex items-center gap-3 px-4 py-2.5 text-sm text-surface-700 dark:text-surface-300 hover:bg-yellow-50 dark:hover:bg-surface-700 font-semibold transition rounded-lg mx-2" onClick={() => setCategoriesOpen(false)}>
                       <span className="text-yellow-500"><FaSun size={13}/></span>
                       Calculer mon kit solaire
@@ -146,12 +159,14 @@ const Navbar = () => {
                       <FaTag className="text-brand-500" size={13} /> Tous les produits
                     </Link>
                     <div className="border-t border-surface-100 dark:border-surface-700 my-1" />
-                    {CATEGORIES.map((cat) => (
-                      <Link key={cat.name} href={cat.path} className="flex items-center gap-3 px-4 py-2 text-sm text-surface-700 dark:text-surface-300 hover:bg-surface-50 dark:hover:bg-surface-700 transition rounded-lg mx-2" onClick={() => setCategoriesOpen(false)}>
-                        <span className={`${cat.color} text-sm`}>{cat.icon}</span>
-                        {cat.name}
-                      </Link>
-                    ))}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-0.5 px-1 max-h-[70vh] overflow-y-auto">
+                      {CATEGORIES.map((cat) => (
+                        <Link key={cat.path} href={cat.path} className="flex items-center gap-3 px-3 py-2 text-sm text-surface-700 dark:text-surface-300 hover:bg-surface-50 dark:hover:bg-surface-700 transition rounded-lg" onClick={() => setCategoriesOpen(false)}>
+                          <span className={`${cat.color} text-sm shrink-0`}>{cat.icon}</span>
+                          <span className="truncate">{cat.name}</span>
+                        </Link>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
@@ -275,7 +290,7 @@ const Navbar = () => {
                   </Link>
                   <div className="grid grid-cols-2 gap-0">
                     {CATEGORIES.map((cat, idx) => (
-                      <Link key={cat.name} href={cat.path} className={`flex flex-col items-center gap-1.5 px-3 py-3 text-center hover:bg-white dark:hover:bg-surface-700 transition group ${idx % 2 === 0 ? "border-r border-surface-100 dark:border-surface-700" : ""} ${idx < CATEGORIES.length - 2 ? "border-b border-surface-100 dark:border-surface-700" : ""}`}>
+                      <Link key={cat.name} href={cat.path} className={`flex flex-col items-center gap-1.5 px-3 py-3 text-center hover:bg-white dark:hover:bg-surface-700 transition group ${idx % 2 === 0 ? "border-r border-surface-100 dark:border-surface-700" : ""} ${idx < CATEGORIES.length - (CATEGORIES.length % 2 === 0 ? 2 : 1) ? "border-b border-surface-100 dark:border-surface-700" : ""}`}>
                         <span className={`text-xl ${cat.color} group-hover:scale-110 transition-transform`}>{cat.icon}</span>
                         <span className="text-xs font-medium text-surface-700 dark:text-surface-300 leading-tight">{cat.name}</span>
                       </Link>

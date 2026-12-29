@@ -32,6 +32,8 @@ export const CATEGORY_CONTENT = {
 
 Chaque fiche indique clairement l'état du téléphone, la capacité de stockage, le prix en FCFA et le stock disponible. Les modèles venant sont vérifiés avant commercialisation pour offrir un bon rapport qualité-prix aux clients à Dakar et partout au Sénégal.
 
+Chaque appareil est vérifié sur ses fonctions essentielles avant d'être proposé au catalogue. Au moment de commander, vous pouvez nous solliciter par téléphone ou via WhatsApp pour confirmer la capacité en gigaoctets, la couleur et la disponibilité exacte du modèle souhaité.
+
 Vous cherchez un smartphone scellé neuf ? Consultez aussi notre catégorie Smartphones scellés pour les appareils neufs sous emballage.`,
     faqs: [
       {
@@ -50,13 +52,15 @@ Vous cherchez un smartphone scellé neuf ? Consultez aussi notre catégorie Smar
   },
 
   'smartphones-scelles': {
-    title: 'Smartphones Scellés Neufs à Dakar - Prix FCFA | Tekalis',
+    title: 'Smartphones Scellés Neufs à Dakar - Prix en FCFA | Tekalis',
     description:
       'Achetez des smartphones scellés neufs à Dakar : iPhone, Samsung, Xiaomi et plus. Prix en FCFA, garantie constructeur, livraison 24-48h au Sénégal.',
     h1: 'Smartphones scellés',
     intro: `Smartphones scellés neufs chez Tekalis à Dakar. Un téléphone scellé est un appareil neuf, sous emballage d'origine du fabricant, jamais activé ni utilisé. C'est le choix idéal pour les clients qui veulent un smartphone neuf avec garantie constructeur.
 
 Chaque fiche produit affiche le prix en FCFA, la capacité de stockage, l'état neuf scellé et la disponibilité en stock. Tekalis livre à Dakar en 24 à 48 h et propose le paiement à la livraison, Wave, Orange Money ou Free Money.
+
+Vous pouvez choisir votre modèle selon le stockage, la taille d'écran et la marque directement sur la page. Avant de finaliser votre commande, notre équipe confirme la disponibilité réelle de l'article dans notre boutique de Dakar.
 
 Retrouvez ici les smartphones neufs scellés pour un achat sécurisé au Sénégal, avec facture et accompagnement client.`,
     faqs: [
@@ -76,13 +80,15 @@ Retrouvez ici les smartphones neufs scellés pour un achat sécurisé au Sénég
   },
 
   ordinateurs: {
-    title: 'Ordinateurs Portables Venant à Dakar - Prix FCFA | Tekalis',
+    title: 'Ordinateurs Portables Venant à Dakar - Prix en FCFA | Tekalis',
     description:
       'Ordinateurs portables venant à Dakar : HP, Dell, Lenovo et plus. PC d’occasion contrôlés, prix en FCFA, livraison 24-48h au Sénégal.',
     h1: 'Ordinateurs portables venant',
     intro: `Ordinateurs portables venant chez Tekalis, boutique située Fann, Rue 14 à Dakar. Ce rayon regroupe des PC portables d'occasion contrôlés avant mise en vente, adaptés au bureau, aux études, au télétravail et à un usage professionnel.
 
 Chaque fiche indique le processeur, la mémoire vive, le stockage, l'état du produit, le prix en FCFA et le stock disponible. Les ordinateurs venant offrent un excellent rapport qualité-prix pour équiper une équipe, un étudiant ou un entrepreneur au Sénégal.
+
+Ces machines conviennent à la bureautique, à la navigation web et aux logiciels de gestion courants. Pour bien comparer les offres, regardez le type de disque, la quantité de mémoire et la taille de la dalle affichés sur chaque page produit.
 
 Pour un ordinateur neuf sous emballage, consultez aussi la catégorie Laptops scellés.`,
     faqs: [
@@ -110,6 +116,8 @@ Pour un ordinateur neuf sous emballage, consultez aussi la catégorie Laptops sc
 
 Vous y trouverez des modèles MacBook, HP, Dell, Lenovo ou Asus selon les arrivages, avec leurs caractéristiques détaillées : processeur, RAM, stockage, écran et système. Chaque fiche indique le prix en FCFA, la disponibilité en stock et l'état neuf scellé.
 
+Un ordinateur portable neuf vous évite les traces d'usure et s'accompagne d'une garantie constructeur dont la durée figure sur la fiche. Les tailles d'écran, les options de stockage et les capacités de batterie varient d'une référence à l'autre selon l'arrivage.
+
 Pour un ordinateur portable d'occasion contrôlé à prix réduit, consultez la catégorie Ordinateurs portables venant.`,
     faqs: [
       {
@@ -122,6 +130,32 @@ Pour un ordinateur portable d'occasion contrôlé à prix réduit, consultez la 
       },
       {
         q: 'Livrez-vous les laptops scellés à Dakar ?',
+        a: `${SHIPPING_CLAIM}. ${PAYMENT_CLAIM}.`,
+      },
+    ],
+  },
+
+  'pc-bureau': {
+    title: 'PC de bureau à Dakar - Tout-en-un, tours et écrans | Tekalis',
+    description:
+      'PC de bureau à Dakar : tours, mini PC, tout-en-un HP, Lenovo, Dell et iMac, ainsi que moniteurs Full HD. Prix en FCFA, livraison 24-48h au Sénégal.',
+    h1: 'PC de bureau',
+    intro: `PC de bureau à Dakar chez Tekalis, boutique d'informatique et d'électronique située Fann, Rue 14. Ce rayon s'adresse aux bureaux, aux entreprises, aux étudiants et aux familles qui cherchent un poste fixe complet plutôt qu'un ordinateur portable.
+
+Vous y trouverez des ordinateurs tout-en-un qui intègrent l'écran et le boîtier dans un seul appareil, des tours de bureau et des mini PC signés HP, Lenovo, Dell et Apple, notamment les gammes ThinkCentre, IdeaCentre et OptiPlex selon les arrivages. Des écrans PC HP et Lenovo, en Full HD ou en version incurvée pour le jeu, complètent le rayon pour équiper ou renouveler un poste de travail.
+
+Chaque fiche détaille le processeur, la mémoire vive, le stockage, la diagonale d'écran lorsqu'elle s'applique, le prix en FCFA et la disponibilité en stock. Pour une machine transportable, consultez aussi nos catégories d'ordinateurs portables et de laptops.`,
+    faqs: [
+      {
+        q: 'Quel est l’intérêt d’un ordinateur tout-en-un ?',
+        a: "Un tout-en-un réunit l'écran et les composants de l'ordinateur dans un seul boîtier. Il réduit l'encombrement sur le bureau et limite les câbles visibles.",
+      },
+      {
+        q: 'Ces PC de bureau conviennent-ils à une utilisation bureautique ?',
+        a: "Oui, la plupart des tours, mini PC et tout-en-un du rayon sont adaptés à la bureautique, aux logiciels de gestion et à la navigation web. Comparez le processeur, la mémoire vive et le stockage sur chaque fiche.",
+      },
+      {
+        q: 'Livrez-vous les PC de bureau à Dakar ?',
         a: `${SHIPPING_CLAIM}. ${PAYMENT_CLAIM}.`,
       },
     ],
@@ -344,14 +378,20 @@ La fiche indique la puissance, la capacité ou la connectique. Les prix sont en 
   },
 
   divertissement: {
-    title: 'Streaming et vidéoprojecteurs - Prix en FCFA',
+    title: 'Photo, vidéo et multimédia à Dakar - Prix en FCFA | Tekalis',
     description:
-      'Boîtiers de streaming, vidéoprojecteurs et casques VR au prix en FCFA à Dakar. Apple TV, Chromecast, Fire TV, Xiaomi, Wanbo : livraison 24-48h.',
-    h1: 'Divertissement et streaming',
-    intro: `Se divertir à la maison passe par trois familles d'appareils : l'écran, la source de contenu et le son. Ce rayon les regroupe chez Tekalis, boutique située Fann, Rue 14 à Dakar.
+      'Appareils photo et vidéo Insta360, Canon, DJI, webcams Logitech, boîtiers streaming Apple TV et vidéoprojecteurs à Dakar. Prix en FCFA, livraison 24-48h.',
+    h1: 'Photo, vidéo et multimédia',
+    intro: `Photo, vidéo et multimédia chez Tekalis, boutique située Fann, Rue 14 à Dakar. Ce rayon réunit le matériel d'image, les équipements de visioconférence et les appareils de diffusion sur écran pour la maison comme pour les réunions professionnelles.
 
-Pour la source de contenu, on trouve le boîtier TV streaming Apple TV 4K 64 Go, le Google Chromecast avec Google TV HD, le lecteur Amazon Fire TV Stick Lite, le boîtier Xiaomi Mi Box S 4K de 2e génération et le vidéoprojecteur Android Wanbo T2 Max en Full HD. Le projecteur Xiaomi Smart Projector 2 et le modèle mini LED 1080p Wi-Fi Havit complètent l'offre vidéo. S'y ajoutent l'écran de projection portable 100 pouces, le casque de réalité virtuelle Shinecon avec manette et l'enceinte karaoké portable Sayona avec micro sans fil.`,
+Côté photo et vidéo, on trouve des caméras 360 degrés et d'action Insta360 X4, Insta360 Ace Pro et Insta360 GO 3, des appareils reflex Canon EOS, ainsi que des stabilisateurs et trépieds DJI Osmo, Zhiyun, Earldom et WIWU. Pour les appels vidéo et les salles de réunion, le rayon propose des webcams et systèmes de visioconférence Logitech et Insta360.
+
+Côté multimédia, retrouvez les boîtiers de streaming Apple TV 4K, Google Chromecast avec Google TV HD et Amazon Fire TV Stick Lite, le boîtier Xiaomi Mi Box S, les vidéoprojecteurs Wanbo T2 Max et Xiaomi Smart Projector 2, ainsi que des casques de réalité virtuelle. Chaque fiche détaille les caractéristiques, le stock et le prix en FCFA.`,
     faqs: [
+      {
+        q: 'Que regroupe le rayon Photo, vidéo et multimédia ?',
+        a: "Il réunit les caméras photo et vidéo, les stabilisateurs et trépieds, les webcams et matériel de visioconférence, ainsi que les boîtiers de streaming, vidéoprojecteurs et casques de réalité virtuelle.",
+      },
       {
         q: 'Streaming ou vidéoprojecteur : que choisir ?',
         a: "Le boîtier de streaming transforme un téléviseur en écran connecté. Le vidéoprojecteur agrandit l'image sur un mur ou un écran, ce qui convient à une pièce sombre ou à une grande famille. Les deux peuvent se combiner.",
@@ -386,13 +426,15 @@ S'y ajoutent les accessoires associés : casque de protection urbain LED, sac à
   },
 
   tablettes: {
-    title: 'Tablettes Venant à Dakar - iPad & Android Prix FCFA | Tekalis',
+    title: 'Tablettes Venant à Dakar - iPad et tablettes Android | Tekalis',
     description:
       'Tablettes venant à Dakar : iPad, Samsung Galaxy Tab, Lenovo et Android. Tablettes d’occasion contrôlées, prix FCFA, livraison 24-48h au Sénégal.',
     h1: 'Tablettes venant',
     intro: `Tablettes venant chez Tekalis à Dakar. Ce rayon regroupe des tablettes d'occasion contrôlées avant mise en vente, idéales pour les cours, la lecture, le streaming, le travail léger ou un usage familial.
 
 Vous y trouverez selon les arrivages des iPad, Samsung Galaxy Tab, Lenovo ou autres tablettes Android. Chaque fiche indique la taille d'écran, le stockage, l'état, le prix en FCFA et la disponibilité.
+
+Le choix dépend surtout de votre usage quotidien : lecture de documents, applications scolaires, visioconférence ou navigation internet. La capacité de stockage se mesure en gigaoctets et la mémoire vive influence la fluidité lorsque vous ouvrez plusieurs applications en même temps. Les fiches précisent également la connectivité Wi-Fi ou 4G lorsque cette information est disponible.
 
 Pour une tablette neuve sous emballage, consultez la catégorie Tablettes scellées.`,
     faqs: [
@@ -420,6 +462,8 @@ Pour une tablette neuve sous emballage, consultez la catégorie Tablettes scell�
 
 Retrouvez des tablettes Apple iPad, Samsung Galaxy Tab, Lenovo, Xiaomi ou autres modèles Android selon le stock. Chaque fiche affiche le prix en FCFA, la taille d'écran, le stockage, l'état neuf scellé et la disponibilité.
 
+Ces appareils conviennent aussi bien aux étudiants qu'aux professionnels qui souhaitent consulter leurs documents et assister à des réunions en ligne. Le chargeur et les accessoires inclus dans le carton dépendent du fabricant et sont précisés lorsque l'information est connue.
+
 Tekalis livre les tablettes scellées à Dakar et partout au Sénégal, avec facture et options de paiement locales.`,
     faqs: [
       {
@@ -432,6 +476,58 @@ Tekalis livre les tablettes scellées à Dakar et partout au Sénégal, avec fac
       },
       {
         q: 'Livrez-vous les tablettes scellées à Dakar ?',
+        a: `${SHIPPING_CLAIM}. ${PAYMENT_CLAIM}.`,
+      },
+    ],
+  },
+
+  securite: {
+    title: 'Sécurité à Dakar - Caméras, alarmes et vidéosurveillance | Tekalis',
+    description:
+      'Sécurité à Dakar : caméras de surveillance Hikvision, IMOU, Ezviz, kits d’alarme, interphones vidéo et enregistreurs NVR/DVR. Prix en FCFA.',
+    h1: 'Sécurité',
+    intro: `Sécurité et vidéosurveillance à Dakar chez Tekalis, boutique située Fann, Rue 14. Ce rayon regroupe le matériel de protection pour les maisons, les commerces, les bureaux et les entrepôts, avec un large choix de références Hikvision ainsi que des modèles IMOU, Ezviz, Fosvision et Tenda.
+
+Le catalogue comprend des caméras de surveillance dôme, bullet ou rotatives pour l'intérieur et l'extérieur, certaines compatibles Wi-Fi, d'autres alimentées par panneau solaire avec carte 4G. On y trouve aussi des kits d'alarme sans fil, des détecteurs de mouvement, des détecteurs de fumée, des contacts magnétiques et des sirènes ou claviers associés.
+
+Pour la supervision et l'accès, le rayon propose des enregistreurs NVR et DVR Hikvision, des kits d'interphone vidéo adaptés aux villas et immeubles, ainsi que des accessoires de contrôle d'accès et de câblage comme les alimentations 12 V et les connecteurs. Chaque fiche précise le prix en FCFA et le stock disponible.`,
+    faqs: [
+      {
+        q: 'Quelles marques de vidéosurveillance sont proposées ?',
+        a: "Le rayon est dominé par Hikvision, complété par des références IMOU, Ezviz, Fosvision et quelques accessoires réseau Tenda selon le stock.",
+      },
+      {
+        q: 'Comment choisir entre un kit d’alarme et des caméras ?',
+        a: "Le kit d'alarme signale une intrusion ou une ouverture de porte, tandis que les caméras assurent la visualisation et l'enregistrement des images. Les deux équipements peuvent se combiner.",
+      },
+      {
+        q: 'Livrez-vous le matériel de sécurité à Dakar ?',
+        a: `${SHIPPING_CLAIM}. ${PAYMENT_CLAIM}.`,
+      },
+    ],
+  },
+
+  consommables: {
+    title: 'Consommables à Dakar - Toners, cartouches et papier A4 | Tekalis',
+    description:
+      'Consommables à Dakar : cartouches de toner HP, Canon, encre Epson EcoTank, papier A4, étiquettes et rubans. Prix en FCFA, livraison 24-48h.',
+    h1: 'Consommables',
+    intro: `Consommables d'impression et de bureau à Dakar chez Tekalis, situé Fann, Rue 14. Ce rayon rassemble les fournitures nécessaires pour faire fonctionner vos imprimantes au quotidien, que vous équipiez un bureau à domicile, une administration ou une entreprise.
+
+La sélection comprend des cartouches de toner laser originales et compatibles pour les marques HP et Canon, avec des références courantes comme les modèles 12A, 05A, 117A et C-EXV. Vous trouverez également des cartouches d'encre et des bouteilles d'encre Epson EcoTank pour les imprimantes jet d'encre, ainsi que des références compatibles No.One selon les machines.
+
+Pour le papier et l'étiquetage, le rayon propose du papier A4 en cartons de plusieurs rames, des étiquettes autocollantes, des rubans d'impression pour imprimantes d'étiquettes DYMO et des rubans pour cartes Evolis. Pensez à vérifier la référence exacte de votre cartouche sur l'emballage ou la fiche produit avant de commander : chaque page indique le prix en FCFA et la disponibilité en stock.`,
+    faqs: [
+      {
+        q: 'Comment vérifier la compatibilité d’une cartouche de toner ?',
+        a: "Repérez la référence inscrite sur votre cartouche actuelle ou dans le manuel de votre imprimante, puis comparez-la avec la référence indiquée sur la fiche produit.",
+      },
+      {
+        q: 'Proposez-vous des cartouches compatibles en plus des originales ?',
+        a: "Oui, le rayon mélange des cartouches dites originales et des versions compatibles ou High Copy. La mention figure dans le nom et la description du produit.",
+      },
+      {
+        q: 'Livrez-vous les consommables au Sénégal ?',
         a: `${SHIPPING_CLAIM}. ${PAYMENT_CLAIM}.`,
       },
     ],

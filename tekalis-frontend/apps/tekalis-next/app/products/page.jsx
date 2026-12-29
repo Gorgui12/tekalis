@@ -2,6 +2,7 @@
 import Link from "next/link";
 import ProductsClient from '@/components/product/ProductsClient';
 import { PRIX_GUIDES } from '@/lib/utils/prixGuides';
+import { CATEGORY_CONTENT } from '@/lib/seo/categoryContent';
 
 export const metadata = {
   // Deja suffixe par la marque : `absolute` evite le doublon du template du layout.
@@ -105,7 +106,11 @@ async function getCategories() {
         seen.add(cat.slug);
         return true;
       })
-      .map((cat) => ({ _id: cat._id, name: cat.name, slug: cat.slug }))
+      .map((cat) => ({
+        _id: cat._id,
+        name: CATEGORY_CONTENT[cat.slug]?.h1 || cat.name,
+        slug: cat.slug,
+      }))
       .sort((a, b) => String(a.name).localeCompare(String(b.name), 'fr'));
   } catch {
     return [];

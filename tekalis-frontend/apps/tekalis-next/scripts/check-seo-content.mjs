@@ -6,11 +6,11 @@
  * Verifie :
  *  1. le fichier est du JS valide (import) ;
  *  2. aucun caractere hors alphabet latin (detecte la corruption de generation) ;
- *  3. chaque slug de CATEGORY_CONTENT correspond a une categorie reelle de l'API ;
- *  4. les 16 categories de l'API ont toutes une entree ;
+ *  3. chaque slug de CATEGORY_CONTENT correspond a une categorie active de l'API ;
+ *  4. toutes les categories actives de l'API ont une entree ;
  *  5. title <= 70 car., description entre 120 et 160 car. ;
  *  6. intro entre 110 et 210 mots ;
- *  7. chaque marque citee dans l'intro existe dans l'API (anti-hallucination) ;
+ *  7. chaque marque et modele cite existe dans tout le catalogue (pagination complete) ;
  *  8. FAQ : 1 a 4 questions, reponse non vide.
  *
  * Usage : node scripts/check-seo-content.mjs
@@ -65,12 +65,46 @@ if (bad) {
 }
 
 // --- 3-4. Couverture des categories reelles ------------------------------
-const [catsRes, prodRes] = await Promise.all([
-  fetch(`${API}/categories`).then((r) => r.json()),
-  fetch(`${API}/products?limit=200`).then((r) => r.json()),
-]);
+async function fetchJson(url) {
+  for (let attempt = 1; attempt <= 6; attempt += 1) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return await res.json();
+      if (res.status !== 429 && res.status < 500) {
+        throw new Error(`HTTP ${res.status} sur ${url}`);
+      }
+    } catch (err) {
+      if (err.message.startsWith('HTTP ')) throw err;
+    }
+    await new Promise((r) => setTimeout(r, 2000 * attempt));
+  }
+  throw new Error(`Echec apres 6 tentatives : ${url}`);
+}
+
+async function fetchAllProducts() {
+  const all = [];
+  let page = 1;
+  while (true) {
+    const data = await fetchJson(`${API}/products?page=${page}&limit=200&fields=name,brand`);
+    const items = Array.isArray(data?.data)
+      ? data.data
+      : Array.isArray(data?.products)
+      ? data.products
+      : [];
+    if (items.length === 0) break;
+    all.push(...items);
+    const totalPages = data?.pagination?.totalPages ?? data?.pagination?.pages;
+    if (typeof totalPages === 'number' && page >= totalPages) break;
+    if (items.length < 200) break;
+    page += 1;
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  return all;
+}
+
+const catsRes = await fetchJson(`${API}/categories`);
+const products = await fetchAllProducts();
 const apiSlugs = new Set(catsRes.categories.map((c) => c.slug));
-const products = prodRes.data;
 
 for (const slug of Object.keys(CONTENT)) {
   if (!apiSlugs.has(slug)) errors.push(`slug inconnu de l'API : ${slug}`);

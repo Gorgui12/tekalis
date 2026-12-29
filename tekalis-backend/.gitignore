@@ -61,5 +61,7 @@ uploads/tmp/
 *.crt
 *.p12
 
+backups/
+
 # NOTE : Un fichier .env.example (sans credentials réels) PEUT être commité.
 # Il sert de documentation sur les variables requises.

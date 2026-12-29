@@ -111,26 +111,29 @@ export const LOCATION_CLAIM = `${CONTACT.streetAddress}, ${CONTACT.addressLocali
 
 export const CATEGORY_PATH_PREFIX = '/category';
 
-/** Liste des slugs de categories servis par l'API (verifie le 2026-10-05). */
+/** Liste des slugs de categories actives servis par l'API (verifie le 2026-12-29). */
 export const KNOWN_CATEGORY_SLUGS = [
   'smartphones',
   'smartphones-scelles',
   'ordinateurs',
   'laptops',
+  'pc-bureau',
   'tablettes',
   'tablettes-scelles',
-  'tv',
-  'audio',
   'gaming',
+  'audio',
+  'tv',
+  'divertissement',
   'electromenager',
   'climatisation',
   'ventilation',
   'energie-solaire',
-  'accessoires',
-  'informatique',
-  'reseau',
-  'divertissement',
   'mobilite',
+  'securite',
+  'reseau',
+  'informatique',
+  'consommables',
+  'accessoires',
 ];
 
 /** Table des pages indexables a ne jamais laisser crawler comme combinatorial. */
