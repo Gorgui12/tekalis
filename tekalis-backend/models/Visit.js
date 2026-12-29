@@ -14,6 +14,11 @@ const visitSchema = new mongoose.Schema(
     sessionId: { type: String, required: true }, // id de session navigateur
     path: { type: String, default: "/" },         // dernier chemin vu
     visits: { type: Number, default: 1 },
+    viewedProduct: { type: Boolean, default: false },
+    addedToCart: { type: Boolean, default: false },
+    initiatedCheckout: { type: Boolean, default: false },
+    addPaymentInfo: { type: Boolean, default: false },
+    whatsappClick: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

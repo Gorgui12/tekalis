@@ -231,11 +231,16 @@ exports.createManualOrder = async (req, res) => {
       products,
       shippingCost,
       discount,
-      notes
+      notes,
+      source = "admin"
     } = req.body;
 
     if (!Array.isArray(products) || products.length === 0) {
       return res.status(400).json({ message: "Aucun produit dans la commande" });
+    }
+
+    if (!["site", "whatsapp", "admin"].includes(source)) {
+      return res.status(400).json({ message: "Canal de commande invalide" });
     }
 
     const validStatuses = ["pending", "processing", "shipped", "delivered", "cancelled"];
@@ -369,6 +374,7 @@ exports.createManualOrder = async (req, res) => {
       discount: totalDiscount,
       notes: String(notes || "").trim().slice(0, 2000),
       isManual: true,
+      source,
       paymentMethod,
       paymentStatus: resolvedPaymentStatus,
       isPaid: resolvedIsPaid,

@@ -347,6 +347,7 @@ function relayEvent(eventName, eventId, customData) {
         url: eventSourceUrl,
         event_source_url: eventSourceUrl,
         consent: true,
+        sessionId: getSessionId(),
         fbc: getCookie("_fbc") || undefined,
         fbp: getCookie("_fbp") || undefined,
         custom_data: customData || {},
@@ -640,8 +641,9 @@ export function trackProductImpressions(products = []) {
 // ── WhatsApp : conversion principale ────────────────────────
 // Google Ads importe l'événement GA4 `whatsapp_click` comme conversion.
 // Le numéro est le +221 78 634 69 46 ; tous les liens passent par wa.me.
-export function trackWhatsAppClick({ linkText = "", linkUrl = "" } = {}) {
+export function trackWhatsAppClick({ linkText = "", linkUrl = "", productId = "", value = undefined } = {}) {
   if (typeof window === "undefined") return;
+  const id = String(productId || "").slice(0, 100);
   trackEvent(
     "whatsapp_click",
     {
@@ -649,6 +651,8 @@ export function trackWhatsAppClick({ linkText = "", linkUrl = "" } = {}) {
       link_url: linkUrl,
       page_location: currentPageUrl(),
       page_path: window.location.pathname,
+      ...(id ? { product_id: id, content_ids: [id], content_type: "product" } : {}),
+      ...(value !== undefined && Number.isFinite(Number(value)) ? { value: Number(value), currency: "XOF" } : {}),
     },
     { eventId: newEventId(), metaEventName: "Contact" }
   );
@@ -673,11 +677,15 @@ export function initWhatsAppTracking() {
         'a[href*="wa.me/"], a[href^="whatsapp://"]'
       );
       if (!anchor) return;
+      const productContext = anchor.closest("[data-product-id]");
+      const rawValue = anchor.getAttribute("data-value") || productContext?.getAttribute("data-value");
       trackWhatsAppClick({
         linkText: (anchor.getAttribute("aria-label") || anchor.textContent || "")
           .replace(/\s+/g, " ")
           .trim(),
         linkUrl: anchor.getAttribute("href") || "",
+        productId: anchor.getAttribute("data-product-id") || productContext?.getAttribute("data-product-id") || "",
+        value: rawValue ? Number(rawValue) : undefined,
       });
     },
     { capture: true, passive: true }

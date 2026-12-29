@@ -58,6 +58,14 @@ const ALLOWED_EVENTS = new Set([
   "Contact",
 ]);
 
+const FUNNEL_FIELDS = {
+  ViewContent: "viewedProduct",
+  AddToCart: "addedToCart",
+  InitiateCheckout: "initiatedCheckout",
+  AddPaymentInfo: "addPaymentInfo",
+  Contact: "whatsappClick",
+};
+
 // ── POST /tracking/visit ─────────────────────────────────────────────────────
 router.post("/visit", async (req, res) => {
   try {
@@ -67,10 +75,12 @@ router.post("/visit", async (req, res) => {
     if (!sessionId) return res.status(400).json({ success: false, message: "sessionId manquant" });
 
     const today = dateKey();
+    const setFields = { path };
+    if (/^\/products\/[^/]+/.test(path)) setFields.viewedProduct = true;
 
     await Visit.updateOne(
       { date: today, sessionId },
-      { $inc: { visits: 1 }, $set: { path } },
+      { $inc: { visits: 1 }, $set: setFields },
       { upsert: true }
     );
 
@@ -93,6 +103,7 @@ router.post("/event", async (req, res) => {
       fbp = "",
       consent,
       custom_data: customData,
+      sessionId,
     } = req.body || {};
 
     if (!eventName || !ALLOWED_EVENTS.has(eventName)) {
@@ -104,6 +115,25 @@ router.post("/event", async (req, res) => {
     }
 
     const resolvedEventSourceUrl = String(eventSourceUrl || url || "").slice(0, 2000);
+
+    const cleanSessionId = String(sessionId || "").slice(0, 100);
+    const funnelField = FUNNEL_FIELDS[eventName];
+    if (cleanSessionId && funnelField) {
+      let path = "/";
+      try {
+        path = new URL(resolvedEventSourceUrl).pathname.slice(0, 500) || "/";
+      } catch {
+        path = "/";
+      }
+      Visit.updateOne(
+        { date: dateKey(), sessionId: cleanSessionId },
+        {
+          $set: { [funnelField]: true },
+          $setOnInsert: { path },
+        },
+        { upsert: true }
+      ).catch((err) => console.error(`[Tracking] funnel ${eventName}:`, err.message));
+    }
 
     const forwardedFor = String(req.headers["x-forwarded-for"] || "");
     const clientIp = String(

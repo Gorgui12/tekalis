@@ -103,12 +103,20 @@ const AdminAnalytics = () => {
     const sections = [];
     sections.push("=== KPIs ===");
     sections.push(toCSV([
-      { metric: "Revenu total (FCFA)", value: stats.totalRevenue ?? 0 },
-      { metric: "Commandes", value: stats.totalOrders ?? 0 },
+      { metric: "Revenu encaissé (FCFA)", value: stats.totalRevenue ?? 0 },
+      { metric: "Commandes validées", value: stats.totalOrders ?? 0 },
+      { metric: "Commandes payées", value: stats.paidOrders ?? 0 },
+      { metric: "Commandes site", value: stats.siteOrders ?? 0 },
+      { metric: "Commandes WhatsApp", value: stats.whatsappOrders ?? 0 },
       { metric: "Panier moyen (FCFA)", value: stats.avgOrderValue ?? 0 },
       { metric: "Nouveaux clients", value: stats.newCustomers ?? 0 },
       { metric: "Sessions", value: stats.sessions ?? 0 },
       { metric: "Pages vues", value: stats.views ?? 0 },
+      { metric: "Sessions avec fiche produit", value: stats.productSessions ?? 0 },
+      { metric: "Funnel ajout panier", value: stats.funnel?.addedToCart ?? 0 },
+      { metric: "Funnel checkout", value: stats.funnel?.initiatedCheckout ?? 0 },
+      { metric: "Funnel paiement", value: stats.funnel?.addPaymentInfo ?? 0 },
+      { metric: "Funnel clic WhatsApp", value: stats.funnel?.whatsappClick ?? 0 },
       { metric: "Taux de conversion (%)", value: stats.conversionRate ?? 0 },
     ]));
     sections.push("=== Revenu par jour ===");
@@ -236,12 +244,12 @@ const AdminAnalytics = () => {
           />
           
           <StatCard
-            title="Commandes payées"
+            title="Commandes validées"
             value={(analyticsData.stats.totalOrders ?? 0).toLocaleString("fr-FR")}
             change={analyticsData.stats.ordersChange}
             icon="🛒"
             color="#3b82f6"
-            subtitle={`${analyticsData.stats.allOrders ?? 0} commandes au total`}
+            subtitle={`${analyticsData.stats.paidOrders ?? 0} payées · ${analyticsData.stats.siteOrders ?? 0} site · ${analyticsData.stats.whatsappOrders ?? 0} WhatsApp`}
           />
           
           <StatCard
@@ -277,8 +285,39 @@ const AdminAnalytics = () => {
             change={analyticsData.stats.conversionChange}
             icon="✨"
             color="#ef4444"
-            subtitle="Commandes payées / visiteurs uniques"
+            subtitle="Commandes validées / sessions avec fiche produit"
           />
+        </div>
+
+        <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+          <h2 className="text-xl font-bold text-gray-900 mb-2">
+            🔻 Entonnoir de conversion
+          </h2>
+          <p className="text-sm text-gray-500 mb-6">
+            Sessions uniques ayant consulté une fiche produit ({periodLabel(period)}) · consentement requis
+          </p>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[
+              { label: "Fiche produit vue", value: analyticsData.stats.funnel?.productView ?? 0 },
+              { label: "Ajout au panier", value: analyticsData.stats.funnel?.addedToCart ?? 0 },
+              { label: "Clic WhatsApp", value: analyticsData.stats.funnel?.whatsappClick ?? 0 },
+              { label: "Début de checkout", value: analyticsData.stats.funnel?.initiatedCheckout ?? 0 },
+              { label: "Confirmation paiement", value: analyticsData.stats.funnel?.addPaymentInfo ?? 0 },
+              { label: "Commandes validées", value: analyticsData.stats.totalOrders ?? 0 },
+            ].map((step) => {
+              const base = analyticsData.stats.funnel?.productView ?? 0;
+              const rate = base > 0 ? Math.round((step.value / base) * 1000) / 10 : 0;
+              return (
+                <div key={step.label} className="border rounded-lg p-4">
+                  <p className="text-sm text-gray-600">{step.label}</p>
+                  <p className="text-2xl font-bold text-gray-900 mt-1">
+                    {step.value.toLocaleString("fr-FR")}
+                  </p>
+                  <p className="text-xs text-gray-500 mt-1">{rate}% des sessions fiche produit</p>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {/* Revenue Chart */}
@@ -427,8 +466,9 @@ const AdminAnalytics = () => {
                 {(analyticsData.stats.conversionRate ?? 0).toLocaleString("fr-FR")}%
               </p>
               <p className="text-xs text-gray-500 mt-1">
-                Commandes payées ÷ visiteurs uniques. Le comptage des visites
-                nécessite le consentement, contrairement aux pings anonymes GA4.
+                Commandes validées ÷ sessions avec fiche produit. Le comptage
+                des visites nécessite le consentement, contrairement aux pings
+                anonymes GA4.
               </p>
             </div>
           </div>

@@ -55,6 +55,13 @@ const orderSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+
+  source: {
+    type: String,
+    enum: ["site", "whatsapp", "admin"],
+    default: "site",
+    index: true
+  },
   
   paymentMethod: { 
     type: String, 

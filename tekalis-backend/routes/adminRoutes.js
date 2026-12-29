@@ -519,13 +519,39 @@ router.get("/analytics", async (req, res) => {
 
     const paidNow = { isPaid: true, createdAt: { $gte: start } };
     const paidPrev = { isPaid: true, createdAt: { $gte: prevStart, $lt: start } };
+    const validNow = { createdAt: { $gte: start }, status: { $ne: "cancelled" } };
+    const validPrev = { createdAt: { $gte: prevStart, $lt: start }, status: { $ne: "cancelled" } };
     const visitsNow = { date: { $gte: currentDayStart, $lte: currentDayEnd } };
     const visitsPrev = { date: { $gte: prevDayStart, $lt: currentDayStart } };
+    const productFunnelPipeline = (match) => [
+      { $match: { ...match, viewedProduct: true } },
+      {
+        $group: {
+          _id: "$sessionId",
+          addedToCart: { $max: "$addedToCart" },
+          initiatedCheckout: { $max: "$initiatedCheckout" },
+          addPaymentInfo: { $max: "$addPaymentInfo" },
+          whatsappClick: { $max: "$whatsappClick" },
+        },
+      },
+      {
+        $group: {
+          _id: null,
+          productSessions: { $sum: 1 },
+          addedToCart: { $sum: "$addedToCart" },
+          initiatedCheckout: { $sum: "$initiatedCheckout" },
+          addPaymentInfo: { $sum: "$addPaymentInfo" },
+          whatsappClick: { $sum: "$whatsappClick" },
+        },
+      },
+    ];
 
     const [
       currentRev, prevRev, currentOrders, prevOrders, allOrders,
+      validOrdersNow, validOrdersPrev, siteOrdersNow, whatsappOrdersNow,
       newCustomers, prevCustomers,
-      currentVisits, prevVisits, currentUnique, prevUnique
+      currentVisits, prevVisits, currentUnique, prevUnique,
+      currentFunnel, prevFunnel
     ] = await Promise.all([
       Order.aggregate([
         { $match: paidNow },
@@ -538,6 +564,10 @@ router.get("/analytics", async (req, res) => {
       Order.countDocuments(paidNow),
       Order.countDocuments(paidPrev),
       Order.countDocuments({ createdAt: { $gte: start } }),
+      Order.countDocuments(validNow),
+      Order.countDocuments(validPrev),
+      Order.countDocuments({ ...validNow, source: "site" }),
+      Order.countDocuments({ ...validNow, source: "whatsapp" }),
       User.countDocuments({ createdAt: { $gte: start } }),
       User.countDocuments({ createdAt: { $gte: prevStart, $lt: start } }),
       Visit.aggregate([
@@ -557,13 +587,15 @@ router.get("/analytics", async (req, res) => {
         { $match: visitsPrev },
         { $group: { _id: "$sessionId" } },
         { $count: "count" }
-      ])
+      ]),
+      Visit.aggregate(productFunnelPipeline(visitsNow)),
+      Visit.aggregate(productFunnelPipeline(visitsPrev))
     ]);
 
     const totalRevenue = currentRev[0]?.total || 0;
     const prevRevenue = prevRev[0]?.total || 0;
-    const totalOrders = currentOrders;
-    const avgOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
+    const totalOrders = validOrdersNow;
+    const avgOrderValue = currentOrders > 0 ? totalRevenue / currentOrders : 0;
     const prevAvgOrderValue = prevOrders > 0 ? prevRevenue / prevOrders : 0;
 
     const sessions = currentVisits[0]?.sessions || 0;
@@ -572,9 +604,12 @@ router.get("/analytics", async (req, res) => {
     const visitors = currentUnique[0]?.count || 0;
     const prevVisitors = prevUnique[0]?.count || 0;
 
-    // Le taux de conversion rapporte les commandes payées aux visiteurs uniques.
-    const conversionRate = visitors > 0 ? (totalOrders / visitors) * 100 : 0;
-    const prevRate = prevVisitors > 0 ? (prevOrders / prevVisitors) * 100 : 0;
+    const funnel = currentFunnel[0] || {};
+    const prevProductSessions = prevFunnel[0]?.productSessions || 0;
+    const productSessions = funnel.productSessions || 0;
+
+    const conversionRate = productSessions > 0 ? (totalOrders / productSessions) * 100 : 0;
+    const prevRate = prevProductSessions > 0 ? (validOrdersPrev / prevProductSessions) * 100 : 0;
 
     const pct = (a, b) => b > 0 ? Math.round(((a - b) / b) * 1000) / 10 : 0;
 
@@ -582,8 +617,11 @@ router.get("/analytics", async (req, res) => {
       totalRevenue: Math.round(totalRevenue),
       revenueChange: pct(totalRevenue, prevRevenue),
       totalOrders,
+      paidOrders: currentOrders,
+      siteOrders: siteOrdersNow,
+      whatsappOrders: whatsappOrdersNow,
       allOrders,
-      ordersChange: pct(totalOrders, prevOrders),
+      ordersChange: pct(totalOrders, validOrdersPrev),
       avgOrderValue: Math.round(avgOrderValue),
       avgOrderChange: pct(avgOrderValue, prevAvgOrderValue),
       newCustomers,
@@ -593,6 +631,14 @@ router.get("/analytics", async (req, res) => {
       sessions,
       sessionsChange: pct(sessions, prevSessions),
       views,
+      productSessions,
+      funnel: {
+        productView: productSessions,
+        addedToCart: funnel.addedToCart || 0,
+        initiatedCheckout: funnel.initiatedCheckout || 0,
+        addPaymentInfo: funnel.addPaymentInfo || 0,
+        whatsappClick: funnel.whatsappClick || 0,
+      },
       conversionRate: Math.round(conversionRate * 10) / 10,
       conversionChange: pct(conversionRate, prevRate)
     };

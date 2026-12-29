@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import ProductDetailClient from '@/components/product/ProductDetailClient';
 import ProductSeoContent from '@/components/product/ProductSeoContent';
@@ -71,9 +72,9 @@ export default async function ProductPage({ params }) {
               ? 'Le catalogue se recharge. Réessayez dans un instant ou parcourez nos catégories.'
               : 'Une erreur est survenue lors du chargement du produit.'}
           </p>
-          <a href="/products" className="text-blue-600 hover:underline">
+          <Link href="/products" className="text-blue-600 hover:underline">
             Voir tous les produits
-          </a>
+          </Link>
         </div>
       </div>
     );

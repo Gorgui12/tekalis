@@ -61,7 +61,8 @@ const CreateOrder = () => {
     promoCode: "",
     shippingCost: "",
     discount: "",
-    notes: ""
+    notes: "",
+    source: "admin"
   });
 
   const [loading, setLoading] = useState(true);
@@ -242,6 +243,7 @@ const CreateOrder = () => {
         shippingCost: form.shippingCost === "" ? undefined : Math.max(0, Number(form.shippingCost) || 0),
         discount: Math.max(0, Number(form.discount) || 0),
         notes: form.notes.trim() || undefined,
+        source: form.source,
         products: items.map((item) => ({
           product: item.product._id,
           quantity: item.quantity,
@@ -288,6 +290,26 @@ const CreateOrder = () => {
           <p className="text-gray-600">
             Créez une commande au nom d'un client existant ou d'un client sans compte.
           </p>
+          <div className="mt-4 flex items-center gap-3">
+            <span className="text-sm font-semibold text-gray-700">Canal de vente :</span>
+            {[
+              { value: "admin", label: "Saisie admin" },
+              { value: "whatsapp", label: "Vente WhatsApp" }
+            ].map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => setForm((prev) => ({ ...prev, source: option.value }))}
+                className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
+                  form.source === option.value
+                    ? "bg-blue-600 text-white"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <form onSubmit={handleSubmit} className="grid lg:grid-cols-3 gap-6">

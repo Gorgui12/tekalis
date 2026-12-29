@@ -55,7 +55,7 @@ const ProductDetails = ({ product: initialProduct }) => {
         <div className="text-center">
           <h1 className="text-2xl font-bold font-display text-surface-900 dark:text-white mb-4">Produit introuvable</h1>
           <p className="text-surface-500 dark:text-surface-400 mb-6">Ce produit n'existe pas ou a été supprimé.</p>
-          <a href="/products" className="text-brand-600 dark:text-brand-400 hover:underline font-semibold">Voir tous les produits</a>
+          <Link href="/products" className="text-brand-600 dark:text-brand-400 hover:underline font-semibold">Voir tous les produits</Link>
         </div>
       </div>
     );
