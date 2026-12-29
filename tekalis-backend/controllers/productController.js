@@ -118,7 +118,8 @@ const listProducts = async (req, res, { includeInactiveCategories = false } = {}
       maxPrice,
       featured,
       homepageSection,
-      fields
+      fields,
+      stock
     } = req.query;
 
     const filter = {};
@@ -130,13 +131,33 @@ const listProducts = async (req, res, { includeInactiveCategories = false } = {}
         { brand: { $regex: safeSearch, $options: "i" } }
       ];
     }
-    if (category) filter.category = category;
-    if (brand) filter.brand = { $regex: new RegExp(escapeRegex(brand), "i") };
+    if (category) {
+      const rawValues = String(category).split(",").map(v => v.trim()).filter(Boolean);
+      const objectIds = rawValues.filter(v => /^[a-f\d]{24}$/i.test(v));
+      const slugs = rawValues.filter(v => !/^[a-f\d]{24}$/i.test(v));
+      const resolvedIds = [...objectIds];
+      if (slugs.length) {
+        const matchedIds = await Category.find({ slug: { $in: slugs } }).distinct("_id");
+        resolvedIds.push(...matchedIds.map(id => String(id)));
+      }
+      filter.category = { $in: resolvedIds.length ? resolvedIds : [null] };
+    }
+    if (brand) {
+      const brands = String(brand).split(",").map(b => b.trim()).filter(Boolean);
+      filter.brand = brands.length > 1
+        ? { $in: brands.map(b => new RegExp(`^${escapeRegex(b)}$`, "i")) }
+        : { $regex: new RegExp(escapeRegex(brand), "i") };
+    }
     if (status) filter.status = status;
+    if (stock === "instock") filter.stock = { $gt: 0 };
+    else if (stock === "low") filter.stock = { $gt: 0, $lt: 10 };
+    else if (stock === "out") filter.stock = 0;
     if (featured === "true") filter.isFeatured = true;
     // "homepageSection" (new / bestseller / promo) : retourne exactement les
     // produits choisis en admin pour cette section de la page d'accueil.
-    if (homepageSection && homepageSection !== "none") {
+    if (homepageSection === "any") {
+      filter.homepageSection = { $in: ["new", "bestseller", "promo"] };
+    } else if (homepageSection && homepageSection !== "none") {
       filter.homepageSection = homepageSection;
     }
     if (minPrice || maxPrice) {
@@ -160,10 +181,12 @@ const listProducts = async (req, res, { includeInactiveCategories = false } = {}
       price_desc: { price: -1 },
       rating: { "rating.average": -1 },
       bestseller: { salesCount: -1 },
+      popular: { salesCount: -1 },
       name_asc: { name: 1 },
       name_desc: { name: -1 }
     };
-    const sortQuery = sortMap[sort] || sortMap.newest;
+    const normalizedSort = String(sort).replace(/-/g, "_");
+    const sortQuery = sortMap[normalizedSort] || sortMap.newest;
 
     // Projection optionnelle : "fields=a,b,c" réduit la taille des réponses
     // (utilisé par le sitemap qui n'a besoin que de _id, slug, status, updatedAt).
@@ -173,8 +196,8 @@ const listProducts = async (req, res, { includeInactiveCategories = false } = {}
       .filter(Boolean)
       .reduce((acc, f) => { acc[f] = 1; return acc; }, {});
 
-    const pageNum = Math.max(1, Number(page));
-    const limitNum = Math.min(200, Math.max(1, Number(limit)));
+    const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
+    const limitNum = Math.min(200, Math.max(1, Number.parseInt(limit, 10) || 20));
     const skip = (pageNum - 1) * limitNum;
 
     const [products, total] = await Promise.all([
@@ -207,7 +230,10 @@ const listProducts = async (req, res, { includeInactiveCategories = false } = {}
 };
 
 // GET /api/v1/products — vue publique (produits des catégories inactives masqués)
-exports.getProducts = (req, res) => listProducts(req, res);
+exports.getProducts = (req, res) =>
+  listProducts(req, res, {
+    includeInactiveCategories: req.query.includeInactiveCategories === "true",
+  });
 
 // GET /api/v1/admin/products — vue admin (inclut les catégories inactives)
 exports.getAdminProducts = (req, res) =>

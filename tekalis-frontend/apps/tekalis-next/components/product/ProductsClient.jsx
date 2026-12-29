@@ -1,7 +1,7 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import {
   FaSearch,
   FaList,
@@ -11,162 +11,110 @@ import {
 } from "react-icons/fa";
 
 import ProductCard from "@/components/product/ProductCard";
-import useProducts from "@/lib/hooks/useProducts";
 import useDebounce from "@/lib/hooks/useDebounce";
-import usePagination from "@/lib/hooks/usePagination";
 import Pagination from "@/components/shared/Pagination";
 import { trackViewCategory, trackProductImpressions } from "@/lib/analytics";
 
-// ─── Helper : normalise une catégorie (objet OU string) en string ─────────────
-const getCatName = (cat) => {
-  if (!cat) return null;
-  if (typeof cat === "string") return cat;
-  if (typeof cat === "object") return cat.name || cat._id?.toString() || null;
-  return String(cat);
-};
-
-const Products = ({ initialProducts = [] }) => {
+const Products = ({
+  initialProducts = [],
+  pagination,
+  categories = [],
+  filters: serverFilters = {},
+}) => {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const urlQuery = searchParams.get("search") || "";
+  const [isPending, startTransition] = useTransition();
 
-  const [searchTerm, setSearchTerm] = useState(urlQuery);
+  const searchParam = serverFilters.search || "";
+  const categoryParam = serverFilters.category || "all";
+  const sortParam = serverFilters.sort || "newest";
+
+  const [searchTerm, setSearchTerm] = useState(searchParam);
   const [viewMode, setViewMode] = useState("grid");
-  const [sortBy, setSortBy] = useState("newest");
-  const [selectedCategory, setSelectedCategory] = useState("all");
-
   const debouncedSearch = useDebounce(searchTerm, 500);
+  const isFirstSearchEffect = useRef(true);
 
-  const { products: rawProducts, loading, sortProducts } = useProducts({
-    autoFetch: true,
-    limit: 200,
-    initialProducts,
-  });
-
-  // Garantir que products est toujours un tableau
-  const products = Array.isArray(rawProducts)
-    ? rawProducts
-    : rawProducts?.data
-    ? rawProducts.data
-    : rawProducts?.products
-    ? rawProducts.products
-    : [];
-
-  // Mettre a jour l'URL quand la recherche change (remplace l'historique, pas de nouvelle entree)
   useEffect(() => {
-    if (debouncedSearch) {
-      router.replace(`/products?search=${encodeURIComponent(debouncedSearch)}`);
-    } else {
-      router.replace("/products");
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearch]);
+    setSearchTerm(searchParam);
+  }, [searchParam]);
 
-  // ─── Extraire categories uniques en STRINGS ───────────────────────────────
-  const allCategories = useMemo(() => {
-    const categoriesSet = new Set();
+  const buildUrl = useCallback(
+    (overrides = {}) => {
+      const merged = {
+        page: pagination?.page || 1,
+        search: searchParam,
+        category: categoryParam,
+        sort: sortParam,
+        ...overrides,
+      };
+      const params = new URLSearchParams();
+      if (merged.search) params.set("search", merged.search);
+      if (merged.category && merged.category !== "all") params.set("category", merged.category);
+      if (merged.sort && merged.sort !== "newest") params.set("sort", merged.sort);
+      if (Number(merged.page) > 1) params.set("page", String(merged.page));
 
-    products.forEach((item) => {
-      const categories = Array.isArray(item.category)
-        ? item.category
-        : item.category
-        ? [item.category]
-        : [];
-
-      categories.forEach((cat) => {
-        const name = getCatName(cat);
-        if (name) categoriesSet.add(name);
-      });
-    });
-
-    return ["all", ...Array.from(categoriesSet)];
-  }, [products]);
-
-  // ─── Filtrer produits ─────────────────────────────────────────────────────
-  const filteredProducts = useMemo(() => {
-    let filtered = [...products];
-
-    if (debouncedSearch) {
-      filtered = filtered.filter((item) => {
-        const query = debouncedSearch.toLowerCase();
-        return (
-          item.name?.toLowerCase().includes(query) ||
-          item.description?.toLowerCase().includes(query) ||
-          item.brand?.toLowerCase().includes(query)
-        );
-      });
-    }
-
-    if (selectedCategory !== "all") {
-      filtered = filtered.filter((item) => {
-        const categories = Array.isArray(item.category)
-          ? item.category
-          : item.category
-          ? [item.category]
-          : [];
-
-        return categories.some(
-          (cat) => getCatName(cat) === selectedCategory
-        );
-      });
-    }
-
-    return sortProducts(filtered, sortBy);
-  }, [products, debouncedSearch, selectedCategory, sortBy, sortProducts]);
-
-  const { paginatedItems, currentPage, totalPages, goToPage } = usePagination(
-    filteredProducts,
-    12
+      const qs = params.toString();
+      return `/products${qs ? `?${qs}` : ""}`;
+    },
+    [pagination?.page, searchParam, categoryParam, sortParam]
   );
 
-  // ─── Tracking : catégorie vue ─────────────────────────────────────────────
-  useEffect(() => {
-    if (selectedCategory !== "all") trackViewCategory(selectedCategory);
-  }, [selectedCategory]);
+  const navigateTo = useCallback(
+    (overrides, { replace = true, scroll = true } = {}) => {
+      const next = overrides.page !== undefined ? overrides : { ...overrides, page: 1 };
+      const url = buildUrl(next);
+      startTransition(() => {
+        if (replace) router.replace(url, { scroll });
+        else router.push(url, { scroll });
+      });
+    },
+    [buildUrl, router]
+  );
 
-  // ─── Tracking : impressions produits (liste affichée) ─────────────────────
   useEffect(() => {
-    if (loading || filteredProducts.length === 0) return;
-    const visible = selectedCategory === "all" ? filteredProducts : paginatedItems;
-    const t = setTimeout(() => trackProductImpressions(visible), 300);
+    if (isFirstSearchEffect.current) {
+      isFirstSearchEffect.current = false;
+      return;
+    }
+    if ((debouncedSearch || "") !== searchParam) {
+      navigateTo({ search: debouncedSearch || "" }, { replace: true, scroll: false });
+    }
+  }, [debouncedSearch, searchParam, navigateTo]);
+
+  useEffect(() => {
+    if (categoryParam !== "all") trackViewCategory(categoryParam);
+  }, [categoryParam]);
+
+  useEffect(() => {
+    if (initialProducts.length === 0 || isPending) return undefined;
+    const t = setTimeout(() => trackProductImpressions(initialProducts), 300);
     return () => clearTimeout(t);
-  }, [selectedCategory, currentPage, debouncedSearch, loading, filteredProducts, paginatedItems]);
+  }, [initialProducts, isPending]);
 
-  // ─── Grouper par categorie (strings uniquement) ───────────────────────────
-  const productsByCategory = useMemo(() => {
-    const grouped = {};
+  const total = Number.isFinite(Number(pagination?.total)) ? Number(pagination.total) : initialProducts.length;
+  const currentPage = Number(pagination?.page) || 1;
+  const totalPages = Number(pagination?.totalPages ?? pagination?.pages) || 1;
 
-    filteredProducts.forEach((product) => {
-      const categories = Array.isArray(product.category)
-        ? product.category
-        : product.category
-        ? [product.category]
-        : [];
-
-      const catName = getCatName(categories[0]) || "Autres";
-
-      if (!grouped[catName]) grouped[catName] = [];
-      grouped[catName].push(product);
-    });
-
-    return grouped;
-  }, [filteredProducts]);
-
-  if (loading && products.length === 0) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-surface-600 text-lg">Chargement des produits...</p>
-      </div>
-    );
-  }
+  const selectedCategoryLabel =
+    categoryParam === "all"
+      ? "Toutes les catégories"
+      : categories.find((c) => c.slug === categoryParam)?.name || categoryParam;
 
   return (
-    <div className="min-h-screen bg-surface-50 py-8">
+    <div className="min-h-screen bg-surface-50 dark:bg-surface-900 py-8">
       <div className="container mx-auto px-4 max-w-7xl">
         {/* Header */}
-        <h2 className="text-4xl font-bold text-surface-900 dark:text-white mb-6 font-display">
-          Tous les Produits
-        </h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-2 mb-6">
+          <h2 className="text-4xl font-bold text-surface-900 dark:text-white font-display">
+            Tous les Produits
+          </h2>
+          <p className="text-sm text-surface-600 dark:text-surface-300">
+            <span className="font-semibold text-surface-900 dark:text-white">{total.toLocaleString("fr-FR")}</span>{" "}
+            produit{total > 1 ? "s" : ""}
+            {categoryParam !== "all" ? ` dans ${selectedCategoryLabel}` : ""}
+            {totalPages > 1 ? ` — Page ${currentPage} sur ${totalPages}` : ""}
+            {isPending ? " · Mise à jour..." : ""}
+          </p>
+        </div>
 
         {/* Search */}
         <div className="relative mb-6">
@@ -176,11 +124,12 @@ const Products = ({ initialProducts = [] }) => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Rechercher un produit..."
-            className="w-full pl-12 pr-12 py-4 border-2 border-surface-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+            className="w-full pl-12 pr-12 py-4 bg-white dark:bg-surface-800 text-surface-900 dark:text-white border-2 border-surface-200 dark:border-surface-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
           />
           {searchTerm && (
             <button
               onClick={() => setSearchTerm("")}
+              aria-label="Effacer la recherche"
               className="absolute right-4 top-1/2 -translate-y-1/2 text-surface-400 hover:text-surface-600"
             >
               <FaTimes />
@@ -189,67 +138,85 @@ const Products = ({ initialProducts = [] }) => {
         </div>
 
         {/* Filters */}
-        <div className="flex flex-wrap justify-between gap-4 mb-8">
-          <select
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="border-2 border-surface-200 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
-          >
-            {allCategories.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat === "all" ? "Toutes les categories" : cat}
-              </option>
-            ))}
-          </select>
+        <div className="flex flex-wrap justify-between items-center gap-4 mb-8">
+          <div className="flex flex-wrap gap-3">
+            <select
+              value={categoryParam}
+              onChange={(e) => navigateTo({ category: e.target.value }, { replace: true, scroll: false })}
+              aria-label="Filtrer par catégorie"
+              className="bg-white dark:bg-surface-800 text-surface-900 dark:text-white border-2 border-surface-200 dark:border-surface-700 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+            >
+              <option value="all">Toutes les catégories</option>
+              {categories.map((cat) => (
+                <option key={cat.slug || cat._id} value={cat.slug}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={sortParam}
+              onChange={(e) => navigateTo({ sort: e.target.value }, { replace: true, scroll: false })}
+              aria-label="Trier les produits"
+              className="bg-white dark:bg-surface-800 text-surface-900 dark:text-white border-2 border-surface-200 dark:border-surface-700 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+            >
+              <option value="newest">Plus récents</option>
+              <option value="price-asc">Prix croissant</option>
+              <option value="price-desc">Prix décroissant</option>
+              <option value="popular">Plus populaires</option>
+              <option value="rating">Mieux notés</option>
+              <option value="name-asc">Nom (A-Z)</option>
+            </select>
+          </div>
 
           {/* View mode */}
-          <div className="flex gap-2">
-            <button onClick={() => setViewMode("grid")} aria-label="Vue grille">
+          <div className="flex gap-2 items-center">
+            <button
+              onClick={() => setViewMode("grid")}
+              aria-label="Vue grille"
+              className={`p-2 rounded-lg ${viewMode === "grid" ? "bg-brand-500 text-white" : "text-surface-500 hover:bg-surface-200"}`}
+            >
               <FaThLarge />
             </button>
-            <button onClick={() => setViewMode("compact")} aria-label="Vue compacte">
+            <button
+              onClick={() => setViewMode("compact")}
+              aria-label="Vue compacte"
+              className={`p-2 rounded-lg ${viewMode === "compact" ? "bg-brand-500 text-white" : "text-surface-500 hover:bg-surface-200"}`}
+            >
               <FaTh />
             </button>
-            <button onClick={() => setViewMode("list")} aria-label="Vue liste">
+            <button
+              onClick={() => setViewMode("list")}
+              aria-label="Vue liste"
+              className={`p-2 rounded-lg ${viewMode === "list" ? "bg-brand-500 text-white" : "text-surface-500 hover:bg-surface-200"}`}
+            >
               <FaList />
             </button>
           </div>
         </div>
 
         {/* Display */}
-        {filteredProducts.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-surface-600 dark:text-surface-400">
-              Aucun produit trouve.
+        {initialProducts.length === 0 ? (
+          <div className="text-center py-12 bg-white dark:bg-surface-800 rounded-2xl border border-surface-200 dark:border-surface-700">
+            <p className="text-surface-600 dark:text-surface-400 mb-4">
+              Aucun produit trouvé.
             </p>
+            {(searchParam || categoryParam !== "all" || sortParam !== "newest") && (
+              <button
+                onClick={() => {
+                  setSearchTerm("");
+                  navigateTo({ search: "", category: "all", sort: "newest" }, { replace: true });
+                }}
+                className="text-sm font-semibold text-brand-600 hover:underline"
+              >
+                Réinitialiser les filtres
+              </button>
+            )}
           </div>
-        ) : selectedCategory === "all" ? (
-          Object.entries(productsByCategory).map(
-            ([category, categoryProducts]) => (
-              <div key={category} className="mb-8 md:mb-12">
-                <h2 className="text-xl md:text-2xl font-bold mb-3 md:mb-4 px-1">
-                  {category}
-                </h2>
-                <div
-                  className={`grid gap-3 sm:gap-4 md:gap-5 lg:gap-6 ${
-                    viewMode === "list"
-                      ? "grid-cols-1"
-                      : viewMode === "compact"
-                      ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
-                      : "grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
-                  }`}
-                >
-                  {categoryProducts.map((product) => (
-                    <ProductCard key={product._id} product={product} />
-                  ))}
-                </div>
-              </div>
-            )
-          )
         ) : (
           <>
             <div
-              className={`grid gap-3 sm:gap-4 md:gap-5 lg:gap-6 ${
+              className={`transition-opacity ${isPending ? "opacity-60" : "opacity-100"} grid gap-3 sm:gap-4 md:gap-5 lg:gap-6 ${
                 viewMode === "list"
                   ? "grid-cols-1"
                   : viewMode === "compact"
@@ -257,7 +224,7 @@ const Products = ({ initialProducts = [] }) => {
                   : "grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
               }`}
             >
-              {paginatedItems.map((product) => (
+              {initialProducts.map((product) => (
                 <ProductCard key={product._id} product={product} />
               ))}
             </div>
@@ -267,7 +234,7 @@ const Products = ({ initialProducts = [] }) => {
                 <Pagination
                   currentPage={currentPage}
                   totalPages={totalPages}
-                  onPageChange={goToPage}
+                  onPageChange={(page) => navigateTo({ page }, { replace: false, scroll: true })}
                 />
               </div>
             )}
@@ -278,25 +245,4 @@ const Products = ({ initialProducts = [] }) => {
   );
 };
 
-/**
- * `useSearchParams()` (ligne 30) sans <Suspense> provoque un
- * BAILOUT_TO_CLIENT_SIDE_RENDERING : React abandonnait le rendu serveur de
- * /products et le HTML servi ne contenait qu'un spinner, donc aucun H1 ni
- * aucun nom de produit pour les crawlers.
- *
- * L'encapsulation dans <Suspense> rend le HTML sur le serveur ; le spinner
- * ci-dessous ne s'affiche plus que le temps de l'hydratation.
- */
-export default function ProductsWithSuspense(props) {
-  return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-4 border-blue-600" />
-        </div>
-      }
-    >
-      <Products {...props} />
-    </Suspense>
-  );
-}
+export default Products;

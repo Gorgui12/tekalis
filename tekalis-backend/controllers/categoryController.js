@@ -4,7 +4,7 @@
 // ===============================================
 const Product = require("../models/Product");
 const Category = require("../models/Category");
-const { getInactiveCategoryIds, applyActiveCategoryFilter } = require("../utils/categoryVisibility");
+const { escapeRegex } = require("../utils/regexEscape");
 
 exports.getProductsByCategory = async (req, res) => {
   try {
@@ -21,7 +21,8 @@ exports.getProductsByCategory = async (req, res) => {
       storage,
       screen,
       rating,
-      inStock
+      inStock,
+      search
     } = req.query;
 
     // Trouver la catégorie
@@ -87,6 +88,15 @@ exports.getProductsByCategory = async (req, res) => {
       filter.stock = { $gt: 0 };
     }
 
+    if (search) {
+      const safeSearch = escapeRegex(search);
+      filter.$or = [
+        { name: { $regex: safeSearch, $options: "i" } },
+        { brand: { $regex: safeSearch, $options: "i" } },
+        { description: { $regex: safeSearch, $options: "i" } }
+      ];
+    }
+
     // On ne filtre pas les produits par catégorie inactive ici car
     // la catégorie courante est déjà vérifiée comme étant active (line 28).
     // Le filtre par catégorie inactive s'applique seulement sur la liste
@@ -96,42 +106,51 @@ exports.getProductsByCategory = async (req, res) => {
     let sortOption = {};
     switch (sort) {
       case "price-asc":
+      case "price_asc":
         sortOption = { price: 1 };
         break;
       case "price-desc":
+      case "price_desc":
         sortOption = { price: -1 };
         break;
       case "rating":
         sortOption = { "rating.average": -1, "rating.count": -1 };
         break;
       case "popular":
+      case "bestseller":
         sortOption = { salesCount: -1 };
         break;
       case "name":
+      case "name-asc":
+      case "name_asc":
         sortOption = { name: 1 };
+        break;
+      case "name-desc":
+      case "name_desc":
+        sortOption = { name: -1 };
         break;
       default:
         sortOption = { createdAt: -1 };
     }
 
     // Pagination
-    const skip = (Number(page) - 1) * Number(limit);
+    const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 12));
+    const skip = (pageNum - 1) * limitNum;
 
-    const products = await Product.find(filter)
-      .populate("category", "name slug")
-      .sort(sortOption)
-      .skip(skip)
-      .limit(Number(limit))
-      .lean();
-
-    const total = await Product.countDocuments(filter);
-
-    // 🔍 Récupérer les options de filtres disponibles pour cette catégorie
-    const availableFilters = await Product.aggregate([
+    const [products, total, availableFilters] = await Promise.all([
+      Product.find(filter)
+        .populate("category", "name slug")
+        .sort(sortOption)
+        .skip(skip)
+        .limit(limitNum)
+        .lean(),
+      Product.countDocuments(filter),
+      // Options de filtres calculées sur toute la catégorie (indépendamment
+      // des filtres de marque/prix actifs) pour que la sidebar reste stable.
+      Product.aggregate([
       {
-        $match: inactiveCategoryIds.length
-          ? { $and: [{ category: category._id }, { category: { $nin: inactiveCategoryIds } }] }
-          : { category: category._id }
+        $match: { category: category._id }
       },
       {
         $group: {
@@ -144,6 +163,7 @@ exports.getProductsByCategory = async (req, res) => {
           maxPrice: { $max: "$price" }
         }
       }
+    ])
     ]);
 
     res.status(200).json({
@@ -156,10 +176,10 @@ exports.getProductsByCategory = async (req, res) => {
       },
       products,
       pagination: {
-        page: Number(page),
-        limit: Number(limit),
+        page: pageNum,
+        limit: limitNum,
         total,
-        pages: Math.ceil(total / Number(limit))
+        pages: Math.ceil(total / limitNum)
       },
       availableFilters: availableFilters[0] || {}
     });

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   FaPlus,
@@ -17,51 +17,146 @@ import api from "@shared/api/api";
 import { useToast } from "@shared/context/ToastContext";
 
 const CLIENT_URL = import.meta.env.VITE_CLIENT_URL || "https://tekalis.com";
+const PAGE_SIZE = 24;
+
+const extractItems = (data) => {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.data)) return data.data;
+  if (Array.isArray(data?.products)) return data.products;
+  return [];
+};
+
+const hasInactiveCategory = (category) => {
+  const list = Array.isArray(category) ? category : category ? [category] : [];
+  return list.some((c) => c && typeof c === "object" && c.isActive === false);
+};
 
 const AdminProducts = () => {
   const toast = useToast();
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
   const [searchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const debouncedSearchRef = useRef("");
   const [statusFilter, setStatusFilter] = useState(searchParams.get("status") || "all");
   const [stockFilter, setStockFilter] = useState(searchParams.get("stock") || "all");
   const [sortBy, setSortBy] = useState("newest");
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({ total: 0, page: 1, totalPages: 1 });
+  const [stats, setStats] = useState({ total: 0, available: 0, outOfStock: 0, lowStock: 0, onHomepage: 0 });
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
-    fetchProducts();
-  }, [statusFilter, stockFilter, sortBy]);
+    const timer = setTimeout(() => {
+      const next = searchTerm.trim();
+      if (next !== debouncedSearchRef.current) {
+        debouncedSearchRef.current = next;
+        setDebouncedSearch(next);
+        setPage(1);
+      }
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
-  const fetchProducts = async () => {
+  const fetchProducts = useCallback(async (targetPage = page) => {
+    const reqId = ++requestIdRef.current;
     setLoading(true);
     try {
       const params = new URLSearchParams();
-      params.append("limit", "200");
-      if (statusFilter !== "all") params.append("status", statusFilter);
-      if (sortBy) params.append("sort", sortBy);
+      params.set("page", String(targetPage));
+      params.set("limit", String(PAGE_SIZE));
+      if (statusFilter !== "all") params.set("status", statusFilter);
+      if (stockFilter !== "all") params.set("stock", stockFilter);
+      if (sortBy) params.set("sort", sortBy);
+      if (debouncedSearch) params.set("search", debouncedSearch);
 
       const { data } = await api.get(`/admin/products?${params.toString()}`);
+      if (reqId !== requestIdRef.current) return;
 
-      const items = Array.isArray(data) ? data
-        : Array.isArray(data.data) ? data.data
-        : Array.isArray(data.products) ? data.products
-        : [];
+      const items = extractItems(data);
+      const rawPag = data?.pagination || {};
+      const total = Number(rawPag.total ?? items.length) || 0;
+      const totalPages = Math.max(1, Number(rawPag.totalPages ?? rawPag.pages) || Math.ceil(total / PAGE_SIZE) || 1);
+
+      if (targetPage > totalPages) {
+        setPage(totalPages);
+        return;
+      }
 
       setProducts(items);
+      setPagination({ total, page: Number(rawPag.page) || targetPage, totalPages });
     } catch (error) {
+      if (reqId !== requestIdRef.current) return;
       console.error("Erreur chargement produits:", error);
-      toast.error("Erreur lors du chargement des produits");
+      toastRef.current.error("Erreur lors du chargement des produits");
     } finally {
-      setLoading(false);
+      if (reqId === requestIdRef.current) setLoading(false);
     }
+  }, [page, statusFilter, stockFilter, sortBy, debouncedSearch]);
+
+  const fetchStats = useCallback(async () => {
+    try {
+      const queries = [
+        "",
+        "&status=available",
+        "&stock=out",
+        "&stock=low",
+        "&homepageSection=any",
+      ];
+      const results = await Promise.all(
+        queries.map(async (q) => {
+          const { data } = await api.get(`/admin/products?limit=1${q}`);
+          return Number(data?.pagination?.total ?? extractItems(data).length) || 0;
+        })
+      );
+      setStats({
+        total: results[0],
+        available: results[1],
+        outOfStock: results[2],
+        lowStock: results[3],
+        onHomepage: results[4],
+      });
+    } catch (error) {
+      console.error("Erreur chargement statistiques produits:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchProducts(page);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, statusFilter, stockFilter, sortBy, debouncedSearch]);
+
+  useEffect(() => {
+    fetchStats();
+  }, [fetchStats]);
+
+  const goToPage = (nextPage) => {
+    const clamped = Math.min(Math.max(1, nextPage), pagination.totalPages);
+    if (clamped !== page) {
+      setPage(clamped);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleFilterChange = (setter) => (value) => {
+    setter(value);
+    setPage(1);
   };
 
   const handleDelete = async (id) => {
     if (!window.confirm("Voulez-vous vraiment supprimer ce produit ?")) return;
     try {
       await api.delete(`/products/${id}`);
-      setProducts(prev => prev.filter(p => p._id !== id));
       toast.success("Produit supprimé avec succès");
+      fetchStats();
+      if (products.length === 1 && page > 1) {
+        setPage(page - 1);
+      } else {
+        fetchProducts(page);
+      }
     } catch (error) {
       console.error("Erreur suppression produit:", error);
       toast.error("Échec de la suppression.");
@@ -76,33 +171,12 @@ const AdminProducts = () => {
       setProducts(prev =>
         prev.map(p => p._id === id ? { ...p, homepageSection: section } : p)
       );
+      fetchStats();
       toast.success("Section de la page d'accueil mise à jour");
     } catch (error) {
       console.error("Erreur mise à jour produit:", error);
       toast.error("Erreur lors de la mise à jour du produit");
     }
-  };
-
-  // Filtrage côté client (recherche)
-  const filteredProducts = products.filter(product => {
-    const matchesSearch =
-      product.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.brand?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.description?.toLowerCase().includes(searchTerm.toLowerCase());
-
-    if (stockFilter === "instock") return matchesSearch && product.stock > 0;
-    if (stockFilter === "low") return matchesSearch && product.stock > 0 && product.stock < 10;
-    if (stockFilter === "out") return matchesSearch && product.stock === 0;
-
-    return matchesSearch;
-  });
-
-  const stats = {
-    total: products.length,
-    available: products.filter(p => p.status === "available").length,
-    outOfStock: products.filter(p => p.stock === 0).length,
-    lowStock: products.filter(p => p.stock > 0 && p.stock < 10).length,
-    onHomepage: products.filter(p => p.homepageSection && p.homepageSection !== "none").length
   };
 
   const SectionBadge = ({ section }) => {
@@ -141,7 +215,7 @@ const AdminProducts = () => {
     return <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">En stock ({stock})</span>;
   };
 
-  if (loading) {
+  if (loading && products.length === 0 && pagination.total === 0) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-blue-600"></div>
@@ -160,7 +234,7 @@ const AdminProducts = () => {
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <h1 className="text-3xl font-bold text-gray-900 mb-2">📦 Gestion des produits</h1>
-              <p className="text-gray-600">{filteredProducts.length} produit(s) • {stats.available} disponible(s)</p>
+              <p className="text-gray-600">{pagination.total.toLocaleString("fr-FR")} produit(s) • {stats.available.toLocaleString("fr-FR")} disponible(s)</p>
             </div>
             <Link
               to="/products/add"
@@ -181,7 +255,7 @@ const AdminProducts = () => {
             { label: "À l'accueil", value: stats.onHomepage, bg: "bg-blue-50",   text: "text-blue-700" }
           ].map(s => (
             <div key={s.label} className={`${s.bg || "bg-white"} rounded-lg shadow-md p-4 text-center`}>
-              <p className={`text-2xl font-bold ${s.text || "text-gray-900"}`}>{s.value}</p>
+              <p className={`text-2xl font-bold ${s.text || "text-gray-900"}`}>{Number(s.value).toLocaleString("fr-FR")}</p>
               <p className="text-xs text-gray-600">{s.label}</p>
             </div>
           ))}
@@ -205,20 +279,20 @@ const AdminProducts = () => {
                 </button>
               )}
             </div>
-            <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={statusFilter} onChange={e => handleFilterChange(setStatusFilter)(e.target.value)} className="border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="all">Tous les statuts</option>
               <option value="available">Disponible</option>
               <option value="preorder">Précommande</option>
               <option value="outofstock">Rupture</option>
               <option value="discontinued">Arrêté</option>
             </select>
-            <select value={stockFilter} onChange={e => setStockFilter(e.target.value)} className="border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={stockFilter} onChange={e => handleFilterChange(setStockFilter)(e.target.value)} className="border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="all">Tous les stocks</option>
               <option value="instock">En stock</option>
               <option value="low">Stock faible</option>
               <option value="out">Rupture</option>
             </select>
-            <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select value={sortBy} onChange={e => handleFilterChange(setSortBy)(e.target.value)} className="border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="newest">Plus récents</option>
               <option value="oldest">Plus anciens</option>
               <option value="name_asc">Nom A-Z</option>
@@ -229,7 +303,7 @@ const AdminProducts = () => {
         </div>
 
         {/* Products Grid */}
-        {filteredProducts.length === 0 ? (
+        {products.length === 0 ? (
           <div className="bg-white rounded-lg shadow-md p-12 text-center">
             <FaBox className="text-6xl text-gray-300 mx-auto mb-4" />
             <p className="text-gray-500 text-lg mb-4">Aucun produit trouvé</p>
@@ -238,8 +312,8 @@ const AdminProducts = () => {
             </Link>
           </div>
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredProducts.map(product => (
+          <div className={`transition-opacity ${loading ? "opacity-60" : "opacity-100"} grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6`}>
+            {products.map(product => (
               <div key={product._id} className="bg-white rounded-lg shadow-md hover:shadow-xl transition overflow-hidden">
                 {/* Image */}
                 <div className="relative">
@@ -281,7 +355,7 @@ const AdminProducts = () => {
                   <div className="flex flex-wrap gap-2 mb-3">
                     <StatusBadge status={product.status} />
                     <StockBadge stock={product.stock} />
-                    {(product.category || []).some(c => c && c.isActive === false) && (
+                    {hasInactiveCategory(product.category) && (
                       <span className="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1">
                         <FaExclamationTriangle /> Catégorie inactive
                       </span>
@@ -326,6 +400,65 @@ const AdminProducts = () => {
                 </div>
               </div>
             ))}
+          </div>
+        )}
+
+        {/* Pagination côté serveur */}
+        {pagination.totalPages > 1 && (
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-lg shadow-md p-4">
+            <p className="text-sm text-gray-600">
+              Page <span className="font-semibold">{pagination.page}</span> sur{" "}
+              <span className="font-semibold">{pagination.totalPages}</span> —{" "}
+              {pagination.total.toLocaleString("fr-FR")} produit(s)
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
+              <button
+                onClick={() => goToPage(1)}
+                disabled={pagination.page <= 1 || loading}
+                className="px-3 py-1.5 rounded-lg border text-sm font-semibold disabled:opacity-40 hover:bg-gray-100"
+              >
+                « Première
+              </button>
+              <button
+                onClick={() => goToPage(pagination.page - 1)}
+                disabled={pagination.page <= 1 || loading}
+                className="px-3 py-1.5 rounded-lg border text-sm font-semibold disabled:opacity-40 hover:bg-gray-100"
+              >
+                Précédent
+              </button>
+              {Array.from({ length: Math.min(7, pagination.totalPages) }, (_, i) => {
+                let start = Math.max(1, pagination.page - 3);
+                start = Math.min(start, Math.max(1, pagination.totalPages - 6));
+                return start + i;
+              }).map((pageNum) => (
+                <button
+                  key={pageNum}
+                  onClick={() => goToPage(pageNum)}
+                  disabled={loading}
+                  className={`min-w-[2.25rem] px-2.5 py-1.5 rounded-lg text-sm font-semibold border ${
+                    pageNum === pagination.page
+                      ? "bg-blue-600 text-white border-blue-600"
+                      : "hover:bg-gray-100"
+                  }`}
+                >
+                  {pageNum}
+                </button>
+              ))}
+              <button
+                onClick={() => goToPage(pagination.page + 1)}
+                disabled={pagination.page >= pagination.totalPages || loading}
+                className="px-3 py-1.5 rounded-lg border text-sm font-semibold disabled:opacity-40 hover:bg-gray-100"
+              >
+                Suivant
+              </button>
+              <button
+                onClick={() => goToPage(pagination.totalPages)}
+                disabled={pagination.page >= pagination.totalPages || loading}
+                className="px-3 py-1.5 rounded-lg border text-sm font-semibold disabled:opacity-40 hover:bg-gray-100"
+              >
+                Dernière »
+              </button>
+            </div>
           </div>
         )}
       </div>

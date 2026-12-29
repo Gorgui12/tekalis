@@ -1,28 +1,13 @@
 "use client";
 
-/**
- * tekalis-seo/pages/CategoryPage.optimized.jsx
- * 
- * Remplace COMPLÈTEMENT :
- * tekalis-frontend/apps/client/src/pages/CategoryPage.jsx
- * 
- * Améliorations SEO :
- * - SEOHead dynamique par catégorie
- * - H1 visible avec mots-clés
- * - Description textuelle indexable par Google
- * - Breadcrumb Schema.org
- * - Données structurées par catégorie
- */
-
-import { useEffect, useState, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useDispatch, useSelector } from "react-redux";
-import { fetchProducts } from "@/store/slices/productSlice";
+import { useRouter } from "next/navigation";
 import ProductCard from "@/components/product/ProductCard";
-import { Breadcrumb } from "@/components/seo/Breadcrumb";
+import Pagination from "@/components/shared/Pagination";
 import { FaFilter, FaThLarge, FaList, FaTruck, FaShieldAlt } from "react-icons/fa";
 import { PRIX_GUIDES } from "@/lib/utils/prixGuides";
+import useDebounce from "@/lib/hooks/useDebounce";
 
 // ── Metadata SEO par catégorie ────────────────────────────────────────────────
 const CATEGORY_SEO = {
@@ -168,142 +153,150 @@ const CATEGORY_SEO = {
 const DEFAULT_SEO = (slug) => {
   const label = slug ? slug.replace(/-/g, ' ') : 'Produits';
   return {
-  title: `${label} à Dakar | Tekalis Sénégal`,
-  h1: label,
-  description: `Achetez ${label} en ligne à Dakar avec livraison rapide au Sénégal. Garantie constructeur incluse. Tekalis — votre boutique tech de confiance.`,
-  descriptionLong: `Découvrez notre sélection de ${label} disponibles à Dakar avec livraison rapide partout au Sénégal. Tekalis vous garantit des produits authentiques avec garantie constructeur et service après-vente disponible.`,
-  keywords: [`${label} Dakar`, `${label} Sénégal`, `acheter ${label} Dakar`],
-  faqs: [],
+    title: `${label} à Dakar | Tekalis Sénégal`,
+    h1: label,
+    description: `Achetez ${label} en ligne à Dakar avec livraison rapide au Sénégal. Garantie constructeur incluse. Tekalis — votre boutique tech de confiance.`,
+    descriptionLong: `Découvrez notre sélection de ${label} disponibles à Dakar avec livraison rapide partout au Sénégal. Tekalis vous garantit des produits authentiques avec garantie constructeur et service après-vente disponible.`,
+    keywords: [`${label} Dakar`, `${label} Sénégal`, `acheter ${label} Dakar`],
+    faqs: [],
   };
-};
-
-// ── Helper normalisation catégorie ────────────────────────────────────────────
-const getCatName = (cat) => {
-  if (!cat) return null;
-  if (typeof cat === "string") return cat;
-  if (typeof cat === "object") return cat.name || cat._id?.toString() || null;
-  return String(cat);
 };
 
 // ── Composant principal ───────────────────────────────────────────────────────
-const CategoryPage = ({ products: initialProducts = [], seo: initialSeo, slug: initialSlug }) => {
-  // Compatibilité : le param peut s'appeler slug, category, categorySlug, etc.
-  const params = useParams();
-  const slug = initialSlug ?? params.slug ?? params.categoryName ?? params.category ?? params.categorySlug ?? params.id ?? null;
-  const dispatch = useDispatch();
-  const { allProducts: reduxItems, isLoading } = useSelector((state) => state.products);
+const CategoryPage = ({
+  products = [],
+  slug: initialSlug,
+  pagination,
+  availableBrands = [],
+  filters: serverFilters = {},
+}) => {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const slug = initialSlug || null;
   const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState("grid");
-  const [filters, setFilters] = useState({
-    minPrice: "",
-    maxPrice: "",
-    brands: [],
-    sort: "newest",
-  });
 
-  const seo = initialSeo ?? CATEGORY_SEO[slug] ?? DEFAULT_SEO(slug);
-  
-  // Utiliser les produits SSR initiaux (déjà filtrés par le backend),
-  // puis Redux si aucune donnée SSR n'est disponible.
-  const usingServerData = initialProducts.length > 0;
-  const items = usingServerData ? initialProducts : reduxItems;
+  const minPriceParam = serverFilters.minPrice || "";
+  const maxPriceParam = serverFilters.maxPrice || "";
+  const brandParam = serverFilters.brand || "";
+  const sortParam = serverFilters.sort || "newest";
+
+  const [minPrice, setMinPrice] = useState(minPriceParam);
+  const [maxPrice, setMaxPrice] = useState(maxPriceParam);
+  const debouncedMinPrice = useDebounce(minPrice, 500);
+  const debouncedMaxPrice = useDebounce(maxPrice, 500);
+  const isFirstPriceEffect = useRef(true);
+
+  const selectedBrands = useMemo(
+    () => brandParam.split(",").map((b) => b.trim()).filter(Boolean),
+    [brandParam]
+  );
+
+  const brandOptions = useMemo(
+    () => [...new Set([...availableBrands, ...selectedBrands])].sort(),
+    [availableBrands, selectedBrands]
+  );
 
   useEffect(() => {
-    // Charger les produits via Redux pour les interactions client
-    dispatch(fetchProducts());
-  }, [dispatch]);
+    setMinPrice(minPriceParam);
+    setMaxPrice(maxPriceParam);
+  }, [minPriceParam, maxPriceParam]);
 
-  // Filtrage des produits
-  const filteredProducts = useMemo(() => {
-    if (!items || !Array.isArray(items)) return [];
-    let result = [...items];
+  const buildUrl = useCallback(
+    (overrides = {}) => {
+      const merged = {
+        page: pagination?.page || 1,
+        sort: sortParam,
+        minPrice: minPriceParam,
+        maxPrice: maxPriceParam,
+        brand: brandParam,
+        ...overrides,
+      };
+      const params = new URLSearchParams();
+      if (Number(merged.page) > 1) params.set("page", String(merged.page));
+      if (merged.sort && merged.sort !== "newest") params.set("sort", merged.sort);
+      if (merged.minPrice) params.set("minPrice", String(merged.minPrice));
+      if (merged.maxPrice) params.set("maxPrice", String(merged.maxPrice));
+      if (merged.brand) params.set("brand", merged.brand);
 
-    // Le filtre par slug n'est appliqué QUE si les produits viennent de
-    // Redux (liste complète non filtrée). Les produits SSR sont déjà
-    // filtrés côté serveur via GET /products?category=<id> : réappliquer
-    // un filtre textuel (name.includes(slug)) casserait les catégories
-    // dont le nom accentué ne contient pas le slug normalisé
-    // (ex: "Électroménager" ne contient pas "electromenager").
-    if (slug && !usingServerData) {
-      result = result.filter((p) => {
-        const categories = Array.isArray(p.category) ? p.category : p.category ? [p.category] : [];
-        return categories.some((cat) => {
-          const name = getCatName(cat);
-          return name?.toLowerCase().includes(slug.toLowerCase());
-        });
+      const qs = params.toString();
+      return `/category/${slug}${qs ? `?${qs}` : ""}`;
+    },
+    [slug, pagination?.page, sortParam, minPriceParam, maxPriceParam, brandParam]
+  );
+
+  const navigateTo = useCallback(
+    (overrides, { replace = true, scroll = true } = {}) => {
+      const next = overrides.page !== undefined ? overrides : { ...overrides, page: 1 };
+      const url = buildUrl(next);
+      startTransition(() => {
+        if (replace) router.replace(url, { scroll });
+        else router.push(url, { scroll });
       });
+    },
+    [buildUrl, router]
+  );
+
+  useEffect(() => {
+    if (isFirstPriceEffect.current) {
+      isFirstPriceEffect.current = false;
+      return;
     }
-
-    if (filters.minPrice) result = result.filter((p) => p.price >= Number(filters.minPrice));
-    if (filters.maxPrice) result = result.filter((p) => p.price <= Number(filters.maxPrice));
-    if (filters.brands.length > 0) result = result.filter((p) => filters.brands.includes(p.brand));
-
-    const sorted = [...result];
-    switch (filters.sort) {
-      case "price-asc": return sorted.sort((a, b) => a.price - b.price);
-      case "price-desc": return sorted.sort((a, b) => b.price - a.price);
-      case "rating": return sorted.sort((a, b) => (b.rating?.average || 0) - (a.rating?.average || 0));
-      default: return sorted.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    const nextMin = debouncedMinPrice || "";
+    const nextMax = debouncedMaxPrice || "";
+    if (nextMin !== minPriceParam || nextMax !== maxPriceParam) {
+      navigateTo({ minPrice: nextMin, maxPrice: nextMax }, { replace: true, scroll: false });
     }
-  }, [items, slug, filters, usingServerData]);
-
-  // Marques disponibles
-  const availableBrands = useMemo(() => {
-    return [...new Set(filteredProducts.map((p) => p.brand).filter(Boolean))];
-  }, [filteredProducts]);
+  }, [debouncedMinPrice, debouncedMaxPrice, minPriceParam, maxPriceParam, navigateTo]);
 
   const toggleBrand = (brand) => {
-    setFilters((prev) => ({
-      ...prev,
-      brands: prev.brands.includes(brand)
-        ? prev.brands.filter((b) => b !== brand)
-        : [...prev.brands, brand],
-    }));
+    const nextBrands = selectedBrands.includes(brand)
+      ? selectedBrands.filter((b) => b !== brand)
+      : [...selectedBrands, brand];
+    navigateTo({ brand: nextBrands.join(",") }, { replace: true, scroll: false });
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center mt-20">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-brand-500 mx-auto mb-4" />
-          <p className="text-surface-600">Chargement des produits...</p>
-        </div>
-      </div>
+  const resetFilters = () => {
+    setMinPrice("");
+    setMaxPrice("");
+    navigateTo(
+      { minPrice: "", maxPrice: "", brand: "", sort: "newest", page: 1 },
+      { replace: true, scroll: false }
     );
-  }
+  };
+
+  const total = Number.isFinite(Number(pagination?.total)) ? Number(pagination.total) : products.length;
+  const currentPage = Number(pagination?.page) || 1;
+  const totalPages = Number(pagination?.pages) || 1;
+  const hasActiveFilters = Boolean(minPrice || maxPrice || brandParam || sortParam !== "newest");
 
   return (
-    <div className="min-h-screen bg-surface-50 py-8 mt-20">
+    <div className="bg-surface-50 dark:bg-surface-900 pb-8 pt-4">
 
       <div className="container mx-auto px-4">
 
-        {/* ── BREADCRUMB ────────────────────────────────────────────────── */}
-        <Breadcrumb
-          items={[
-            { name: 'Produits', path: '/products' },
-            { name: seo.h1, path: `/category/${slug}` },
-          ]}
-        />
-
         {/* ── HERO SEO (visible + indexable) ───────────────────────────── */}
-        <div className="bg-white dark:bg-surface-800 rounded-2xl shadow-card p-6 md:p-8 mb-8 border border-surface-100">
+        <div className="bg-white dark:bg-surface-800 rounded-2xl shadow-card p-6 md:p-8 mb-8 border border-surface-100 dark:border-surface-700">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
-<div>
+            <div>
               {/*
-                Pas de titre ici : le H1 « <categorie> à Dakar » et
-                l'introduction sont rendus serveur dans app/category/[slug]/page.jsx,
-                donc presents dans le HTML brut. Ce bloc ne conserve que le
-                compteur de produits, qui depend des filtres client.
+                Le H1 « <categorie> à Dakar » et l'introduction sont rendus
+                serveur dans app/category/[slug]/page.jsx, présents dans le
+                HTML brut. Ce bloc affiche le total de la catégorie (issu de
+                la base entière, pas seulement de la page courante).
               */}
+              <p className="text-sm text-surface-600 dark:text-surface-300">
+                Produits disponibles dans cette catégorie
+              </p>
             </div>
             <div className="flex items-center gap-2 bg-brand-50 px-4 py-2 rounded-xl shrink-0">
-              <span className="text-2xl font-bold text-brand-600">{filteredProducts.length}</span>
-              <span className="text-surface-600 text-sm">produit{filteredProducts.length > 1 ? 's' : ''}</span>
+              <span className="text-2xl font-bold text-brand-600">{total.toLocaleString("fr-FR")}</span>
+              <span className="text-surface-600 text-sm">produit{total > 1 ? 's' : ''}</span>
             </div>
           </div>
 
           {/* Badges de confiance — reinforcement du différenciateur */}
-          <div className="flex flex-wrap gap-3 mt-4 pt-4 border-t border-surface-100">
+          <div className="flex flex-wrap gap-3 mt-4 pt-4 border-t border-surface-100 dark:border-surface-700">
             <div className="flex items-center gap-2 text-sm text-green-700 bg-green-50 px-3 py-1.5 rounded-full">
               <FaTruck size={12} />
               <span>Livraison rapide Dakar</span>
@@ -313,16 +306,15 @@ const CategoryPage = ({ products: initialProducts = [], seo: initialSeo, slug: i
               <span>Garantie constructeur</span>
             </div>
             <div className="flex items-center gap-2 text-sm text-purple-700 bg-purple-50 px-3 py-1.5 rounded-full">
-              <span>💳</span>
               <span>Wave · Orange Money · Livraison</span>
             </div>
           </div>
 
           {/* Guides de prix — liens internes vers les pages ciblées "prix ... fcfa/dakar" */}
           {slug === "smartphones" && (
-            <div className="mt-4 pt-4 border-t border-surface-100 flex flex-wrap items-center gap-2">
+            <div className="mt-4 pt-4 border-t border-surface-100 dark:border-surface-700 flex flex-wrap items-center gap-2">
               <span className="text-sm font-bold text-surface-900 dark:text-white">
-                💰 Guides de prix :
+                Guides de prix :
               </span>
               {PRIX_GUIDES.map((guide) => (
                 <Link
@@ -344,40 +336,42 @@ const CategoryPage = ({ products: initialProducts = [], seo: initialSeo, slug: i
 
           {/* ── FILTRES SIDEBAR ───────────────────────────────────────── */}
           <aside className={`lg:w-60 flex-shrink-0 ${showFilters ? "block" : "hidden lg:block"}`}>
-            <div className="bg-white dark:bg-surface-800 rounded-2xl shadow-card p-5 sticky top-24 border border-surface-100">
+            <div className="bg-white dark:bg-surface-800 rounded-2xl shadow-card p-5 sticky top-24 border border-surface-100 dark:border-surface-700">
               <h2 className="text-base font-bold text-surface-900 dark:text-white mb-4">Filtres</h2>
 
               {/* Prix */}
               <div className="mb-5">
-                <p className="text-sm font-semibold text-surface-700 mb-2">Prix (FCFA)</p>
+                <p className="text-sm font-semibold text-surface-700 dark:text-surface-200 mb-2">Prix (FCFA)</p>
                 <div className="flex gap-2">
                   <input
                     type="number"
+                    min="0"
                     placeholder="Min"
-                    value={filters.minPrice}
-                    onChange={(e) => setFilters((p) => ({ ...p, minPrice: e.target.value }))}
-                    className="w-full border border-surface-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    value={minPrice}
+                    onChange={(e) => setMinPrice(e.target.value)}
+                    className="w-full border border-surface-200 dark:border-surface-600 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
                   <input
                     type="number"
+                    min="0"
                     placeholder="Max"
-                    value={filters.maxPrice}
-                    onChange={(e) => setFilters((p) => ({ ...p, maxPrice: e.target.value }))}
-                    className="w-full border border-surface-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    value={maxPrice}
+                    onChange={(e) => setMaxPrice(e.target.value)}
+                    className="w-full border border-surface-200 dark:border-surface-600 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
                 </div>
               </div>
 
               {/* Marques */}
-              {availableBrands.length > 0 && (
+              {brandOptions.length > 0 && (
                 <div className="mb-5">
-                  <p className="text-sm font-semibold text-surface-700 mb-2">Marque</p>
+                  <p className="text-sm font-semibold text-surface-700 dark:text-surface-200 mb-2">Marque</p>
                   <div className="space-y-1.5 max-h-48 overflow-y-auto">
-                    {availableBrands.map((brand) => (
-                      <label key={brand} className="flex items-center gap-2 cursor-pointer text-sm text-surface-700 hover:text-brand-600">
+                    {brandOptions.map((brand) => (
+                      <label key={brand} className="flex items-center gap-2 cursor-pointer text-sm text-surface-700 dark:text-surface-200 hover:text-brand-600">
                         <input
                           type="checkbox"
-                          checked={filters.brands.includes(brand)}
+                          checked={selectedBrands.includes(brand)}
                           onChange={() => toggleBrand(brand)}
                           className="rounded text-brand-500"
                         />
@@ -390,23 +384,25 @@ const CategoryPage = ({ products: initialProducts = [], seo: initialSeo, slug: i
 
               {/* Tri */}
               <div>
-                <p className="text-sm font-semibold text-surface-700 mb-2">Trier par</p>
+                <p className="text-sm font-semibold text-surface-700 dark:text-surface-200 mb-2">Trier par</p>
                 <select
-                  value={filters.sort}
-                  onChange={(e) => setFilters((p) => ({ ...p, sort: e.target.value }))}
-                  className="w-full border border-surface-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  value={sortParam}
+                  onChange={(e) => navigateTo({ sort: e.target.value }, { replace: true, scroll: false })}
+                  className="w-full border border-surface-200 dark:border-surface-600 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 >
                   <option value="newest">Plus récents</option>
                   <option value="price-asc">Prix croissant</option>
                   <option value="price-desc">Prix décroissant</option>
                   <option value="rating">Mieux notés</option>
+                  <option value="popular">Plus populaires</option>
+                  <option value="name">Nom (A-Z)</option>
                 </select>
               </div>
 
               {/* Reset */}
-              {(filters.minPrice || filters.maxPrice || filters.brands.length > 0) && (
+              {hasActiveFilters && (
                 <button
-                  onClick={() => setFilters({ minPrice: "", maxPrice: "", brands: [], sort: "newest" })}
+                  onClick={resetFilters}
                   className="mt-4 w-full text-sm text-red-600 hover:text-red-700 font-semibold"
                 >
                   Réinitialiser les filtres
@@ -419,7 +415,7 @@ const CategoryPage = ({ products: initialProducts = [], seo: initialSeo, slug: i
           <div className="flex-1">
 
             {/* Barre d'outils */}
-            <div className="bg-white dark:bg-surface-800 rounded-2xl shadow-card p-4 mb-4 flex items-center justify-between border border-surface-100">
+            <div className="bg-white dark:bg-surface-800 rounded-2xl shadow-card p-4 mb-4 flex items-center justify-between border border-surface-100 dark:border-surface-700">
               <button
                 onClick={() => setShowFilters(!showFilters)}
                 className="lg:hidden bg-brand-500 text-white px-4 py-2 rounded-xl font-semibold text-sm flex items-center gap-2"
@@ -427,43 +423,50 @@ const CategoryPage = ({ products: initialProducts = [], seo: initialSeo, slug: i
                 <FaFilter size={12} />
                 Filtres
               </button>
-              <p className="text-sm text-surface-600 hidden lg:block">
-                <span className="font-semibold text-surface-900 dark:text-white">{filteredProducts.length}</span> produit{filteredProducts.length > 1 ? "s" : ""}
+              <p className="text-sm text-surface-600 dark:text-surface-300 hidden lg:block">
+                <span className="font-semibold text-surface-900 dark:text-white">{total.toLocaleString("fr-FR")}</span> produit{total > 1 ? "s" : ""}
+                {totalPages > 1 ? ` — Page ${currentPage} sur ${totalPages}` : ""}
               </p>
-              <div className="flex gap-2">
-                <button onClick={() => setViewMode("grid")} className={`p-2 rounded ${viewMode === "grid" ? "bg-brand-500 text-white" : "text-surface-500 hover:bg-surface-100 dark:hover:bg-surface-800"}`}>
+              <div className="flex gap-2 items-center">
+                {isPending && (
+                  <span className="text-xs text-brand-600 font-medium px-2">Mise à jour...</span>
+                )}
+                <button onClick={() => setViewMode("grid")} aria-label="Vue grille" className={`p-2 rounded ${viewMode === "grid" ? "bg-brand-500 text-white" : "text-surface-500 hover:bg-surface-100 dark:hover:bg-surface-700"}`}>
                   <FaThLarge size={14} />
                 </button>
-                <button onClick={() => setViewMode("list")} className={`p-2 rounded ${viewMode === "list" ? "bg-brand-500 text-white" : "text-surface-500 hover:bg-surface-100 dark:hover:bg-surface-800"}`}>
+                <button onClick={() => setViewMode("list")} aria-label="Vue liste" className={`p-2 rounded ${viewMode === "list" ? "bg-brand-500 text-white" : "text-surface-500 hover:bg-surface-100 dark:hover:bg-surface-700"}`}>
                   <FaList size={14} />
                 </button>
               </div>
             </div>
 
             {/* Produits */}
-            {filteredProducts.length === 0 ? (
-              <div className="bg-white dark:bg-surface-800 rounded-2xl shadow-card p-12 text-center border border-surface-100">
+            {products.length === 0 ? (
+              <div className="bg-white dark:bg-surface-800 rounded-2xl shadow-card p-12 text-center border border-surface-100 dark:border-surface-700">
                 <div className="text-5xl mb-4">🔍</div>
                 <h3 className="text-lg font-bold text-surface-900 dark:text-white mb-2">Aucun produit trouvé</h3>
-                <p className="text-surface-600 mb-6">Essayez de modifier vos filtres ou <Link href="/products" className="text-brand-600 hover:underline">voir tous les produits</Link></p>
+                <p className="text-surface-600 dark:text-surface-300 mb-6">Essayez de modifier vos filtres ou <Link href="/products" className="text-brand-600 hover:underline">voir tous les produits</Link></p>
               </div>
             ) : (
-              <div className={viewMode === "grid"
+              <div className={`transition-opacity ${isPending ? "opacity-60" : "opacity-100"} ${viewMode === "grid"
                 ? "grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4"
                 : "space-y-4"
-              }>
-                {filteredProducts.map((product) => (
+              }`}>
+                {products.map((product) => (
                   <ProductCard key={product._id} product={product} />
                 ))}
               </div>
             )}
 
-            {/*
-              L'introduction, les FAQ et le maillage interne sont desormais
-              rendus serveur dans app/category/[slug]/page.jsx : ils sont donc
-              presents dans le HTML brut. On ne les duplique pas ici, ce qui
-              evite deux H1 et deux blocs FAQ sur la meme page.
-            */}
+            {totalPages > 1 && (
+              <div className="mt-8 flex justify-center">
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={(page) => navigateTo({ page }, { replace: false, scroll: true })}
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>

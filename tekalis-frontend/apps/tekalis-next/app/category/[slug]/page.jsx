@@ -3,7 +3,7 @@ import { serverFetch } from '@/lib/serverFetch';
 import CategoryClient from '@/components/product/CategoryClient';
 import Breadcrumb from '@/components/seo/Breadcrumb';
 import JsonLd from '@/components/seo/JsonLd';
-import { absoluteUrl, categoryPath, productPath } from '@/lib/seo/config';
+import { absoluteUrl, categoryPath } from '@/lib/seo/config';
 import { buildItemListSchema, buildBreadcrumbSchema } from '@/lib/seo/jsonld';
 import { categoryBreadcrumb } from '@/lib/seo/breadcrumbs';
 import {
@@ -12,6 +12,27 @@ import {
 } from '@/lib/seo/categoryContent';
 
 export const revalidate = 3600;
+
+const PAGE_SIZE = 24;
+const ALLOWED_SORTS = ['newest', 'price-asc', 'price-desc', 'rating', 'popular', 'name'];
+
+const firstParam = (value) => {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return typeof raw === 'string' ? raw : '';
+};
+
+function parseCategoryFilters(searchParams) {
+  const pageRaw = Number.parseInt(firstParam(searchParams?.page), 10);
+  const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1;
+  const sortParam = firstParam(searchParams?.sort);
+  const sort = ALLOWED_SORTS.includes(sortParam) ? sortParam : 'newest';
+  const minPrice = firstParam(searchParams?.minPrice).trim();
+  const maxPrice = firstParam(searchParams?.maxPrice).trim();
+  const brand = firstParam(searchParams?.brand).trim();
+  const search = firstParam(searchParams?.search).trim();
+
+  return { page, sort, minPrice, maxPrice, brand, search };
+}
 
 /**
  * Metadata de categorie.
@@ -22,23 +43,27 @@ export const revalidate = 3600;
  * Dakar, donc un prix en FCFA dans le titre et une description qui reprend le
  * lieu et la disponibilite locale.
  */
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params, searchParams }) {
   const { slug } = await params;
+  const sp = await searchParams;
+  const { page } = parseCategoryFilters(sp);
   const category = await getCategoryBySlug(slug);
+
+  const canonicalPath = page > 1 ? `${categoryPath(slug)}?page=${page}` : categoryPath(slug);
+  const canonical = absoluteUrl(canonicalPath);
 
   if (!category || category.apiError) {
     // API indisponible : on rend quand meme une page avec un repli, on ne
     // renvoie pas de noindex (une erreur de fetch ne doit pas deindexer).
     const fallback = buildFallbackCategoryContent({ name: slug.replace(/-/g, ' ') });
-    return buildCategoryMetadata(fallback, slug);
+    return buildCategoryMetadata(fallback, canonical);
   }
 
   const content = CATEGORY_CONTENT[slug] ?? buildFallbackCategoryContent(category);
-  return buildCategoryMetadata(content, slug);
+  return buildCategoryMetadata(content, canonical);
 }
 
-function buildCategoryMetadata(content, slug) {
-  const canonical = absoluteUrl(categoryPath(slug));
+function buildCategoryMetadata(content, canonical) {
 
   return {
     title: content.title,
@@ -77,12 +102,40 @@ async function getCategoryBySlug(slug) {
   }
 }
 
-async function getProductsByCategory(categoryId) {
+async function getCategoryProducts(slug, filters) {
+  const empty = {
+    products: [],
+    pagination: { page: filters.page, limit: PAGE_SIZE, total: 0, pages: 1 },
+    availableBrands: [],
+  };
+
   try {
-    const data = await serverFetch(`/products?category=${categoryId}&limit=200&includeInactiveCategories=true`);
-    return data?.data || data?.products || (Array.isArray(data) ? data : []);
+    const params = new URLSearchParams({
+      page: String(filters.page),
+      limit: String(PAGE_SIZE),
+      sort: filters.sort,
+    });
+    if (filters.minPrice) params.set('minPrice', filters.minPrice);
+    if (filters.maxPrice) params.set('maxPrice', filters.maxPrice);
+    if (filters.brand) params.set('brand', filters.brand);
+    if (filters.search) params.set('search', filters.search);
+
+    const data = await serverFetch(
+      `/categories/${encodeURIComponent(slug)}?${params.toString()}`,
+      { revalidate: 300 }
+    );
+
+    const brands = Array.isArray(data?.availableFilters?.brands)
+      ? [...new Set(data.availableFilters.brands.filter((b) => typeof b === 'string' && b.trim()))].sort()
+      : [];
+
+    return {
+      products: Array.isArray(data?.products) ? data.products : [],
+      pagination: data?.pagination || empty.pagination,
+      availableBrands: brands,
+    };
   } catch {
-    return [];
+    return empty;
   }
 }
 
@@ -101,34 +154,39 @@ export async function generateStaticParams() {
   }
 }
 
-export default async function CategoryPage({ params }) {
+export default async function CategoryPage({ params, searchParams }) {
   const { slug } = await params;
+  const sp = await searchParams;
+  const filters = parseCategoryFilters(sp);
 
-  const category = await getCategoryBySlug(slug);
+  const [category, categoryData] = await Promise.all([
+    getCategoryBySlug(slug),
+    getCategoryProducts(slug, filters),
+  ]);
 
   // 404 UNIQUEMENT si l'API a répondu et qu'aucune catégorie ne correspond.
   // Si l'API est injoignable (build / rate-limit), on rend la page avec le
-  // repli SEO et le client component charge les produits.
+  // repli SEO.
   const apiUnavailable = category?.apiError === true;
   if (!category && !apiUnavailable) {
     notFound();
   }
 
-  const products = apiUnavailable
-    ? []
-    : await getProductsByCategory(category._id);
+  const products = apiUnavailable ? [] : categoryData.products;
+  const pagination = apiUnavailable
+    ? { page: filters.page, limit: PAGE_SIZE, total: 0, pages: 1 }
+    : categoryData.pagination;
 
   const content =
     CATEGORY_CONTENT[slug] ?? buildFallbackCategoryContent(category ?? undefined);
 
-  const canonical = absoluteUrl(categoryPath(slug));
+  const canonicalPath = filters.page > 1 ? `${categoryPath(slug)}?page=${filters.page}` : categoryPath(slug);
   const breadcrumbItems = categoryBreadcrumb(content.h1, slug);
 
-  // ItemList : la liste des produits reellement en base, pour que Google
-  // puisse associer la page de categorie a ses produits.
+  // ItemList : les produits de la page courante, deja filtres et tries par
+  // le backend sur l'integralite de la categorie.
   const itemList = buildItemListSchema(content.h1, products, {
-    url: canonical,
-    startPosition: 1,
+    path: canonicalPath,
   });
 
   return (
@@ -155,7 +213,19 @@ export default async function CategoryPage({ params }) {
         )}
       </div>
 
-      <CategoryClient products={products} slug={slug} />
+      <CategoryClient
+        products={products}
+        slug={slug}
+        pagination={pagination}
+        availableBrands={categoryData.availableBrands}
+        filters={{
+          minPrice: filters.minPrice,
+          maxPrice: filters.maxPrice,
+          brand: filters.brand,
+          sort: filters.sort,
+          search: filters.search,
+        }}
+      />
 
       {/*
         FAQ rendered server-side : le texte des questions et des reponses est
