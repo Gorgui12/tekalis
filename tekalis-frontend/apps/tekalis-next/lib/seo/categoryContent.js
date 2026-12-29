@@ -24,7 +24,7 @@ import { SHIPPING_CLAIM, PAYMENT_CLAIM, RETURNS_CLAIM, WARRANTY_CLAIM } from './
 
 export const CATEGORY_CONTENT = {
   smartphones: {
-    title: 'Smartphones Venant à Dakar - iPhone & Samsung Prix FCFA',
+    title: 'Smartphones venant à Dakar - iPhone et Samsung',
     description:
       'Smartphones venant iPhone et Samsung Galaxy à Dakar. Appareils d’occasion contrôlés, prix en FCFA, garantie et livraison 24-48h au Sénégal.',
     h1: 'Smartphones venant',
@@ -52,7 +52,7 @@ Vous cherchez un smartphone scellé neuf ? Consultez aussi notre catégorie Smar
   },
 
   'smartphones-scelles': {
-    title: 'Smartphones Scellés Neufs à Dakar - Prix en FCFA | Tekalis',
+    title: 'Smartphones Scellés Neufs à Dakar - Prix en FCFA',
     description:
       'Achetez des smartphones scellés neufs à Dakar : iPhone, Samsung, Xiaomi et plus. Prix en FCFA, garantie constructeur, livraison 24-48h au Sénégal.',
     h1: 'Smartphones scellés',
@@ -80,7 +80,7 @@ Retrouvez ici les smartphones neufs scellés pour un achat sécurisé au Sénég
   },
 
   ordinateurs: {
-    title: 'Ordinateurs Portables Venant à Dakar - Prix en FCFA | Tekalis',
+    title: 'Ordinateurs Portables Venant à Dakar - Prix en FCFA',
     description:
       'Ordinateurs portables venant à Dakar : HP, Dell, Lenovo et plus. PC d’occasion contrôlés, prix en FCFA, livraison 24-48h au Sénégal.',
     h1: 'Ordinateurs portables venant',
@@ -108,7 +108,7 @@ Pour un ordinateur neuf sous emballage, consultez aussi la catégorie Laptops sc
   },
 
   laptops: {
-    title: 'Laptops Scellés Neufs à Dakar - MacBook, HP, Dell | Tekalis',
+    title: 'Laptops Scellés Neufs à Dakar - MacBook, HP, Dell',
     description:
       'Laptops scellés neufs à Dakar : MacBook, HP, Dell, Lenovo et Asus. PC portables neufs sous emballage, prix FCFA, livraison 24-48h au Sénégal.',
     h1: 'Laptops scellés',
@@ -136,7 +136,7 @@ Pour un ordinateur portable d'occasion contrôlé à prix réduit, consultez la 
   },
 
   'pc-bureau': {
-    title: 'PC de bureau à Dakar - Tout-en-un, tours et écrans | Tekalis',
+    title: 'PC de bureau à Dakar - Tout-en-un, tours et écrans',
     description:
       'PC de bureau à Dakar : tours, mini PC, tout-en-un HP, Lenovo, Dell et iMac, ainsi que moniteurs Full HD. Prix en FCFA, livraison 24-48h au Sénégal.',
     h1: 'PC de bureau',
@@ -378,7 +378,7 @@ La fiche indique la puissance, la capacité ou la connectique. Les prix sont en 
   },
 
   divertissement: {
-    title: 'Photo, vidéo et multimédia à Dakar - Prix en FCFA | Tekalis',
+    title: 'Photo, vidéo et multimédia à Dakar - Prix en FCFA',
     description:
       'Appareils photo et vidéo Insta360, Canon, DJI, webcams Logitech, boîtiers streaming Apple TV et vidéoprojecteurs à Dakar. Prix en FCFA, livraison 24-48h.',
     h1: 'Photo, vidéo et multimédia',
@@ -426,7 +426,7 @@ S'y ajoutent les accessoires associés : casque de protection urbain LED, sac à
   },
 
   tablettes: {
-    title: 'Tablettes Venant à Dakar - iPad et tablettes Android | Tekalis',
+    title: 'Tablettes Venant à Dakar - iPad et tablettes Android',
     description:
       'Tablettes venant à Dakar : iPad, Samsung Galaxy Tab, Lenovo et Android. Tablettes d’occasion contrôlées, prix FCFA, livraison 24-48h au Sénégal.',
     h1: 'Tablettes venant',
@@ -454,7 +454,7 @@ Pour une tablette neuve sous emballage, consultez la catégorie Tablettes scell�
   },
 
   'tablettes-scelles': {
-    title: 'Tablettes Scellées Neuves à Dakar - iPad, Samsung | Tekalis',
+    title: 'Tablettes Scellées Neuves à Dakar - iPad, Samsung',
     description:
       'Tablettes scellées neuves à Dakar : iPad, Samsung Galaxy Tab, Lenovo, Xiaomi. Prix FCFA, garantie constructeur, livraison 24-48h au Sénégal.',
     h1: 'Tablettes scellées',
@@ -482,7 +482,7 @@ Tekalis livre les tablettes scellées à Dakar et partout au Sénégal, avec fac
   },
 
   securite: {
-    title: 'Sécurité à Dakar - Caméras, alarmes et vidéosurveillance | Tekalis',
+    title: 'Caméras de surveillance et alarmes à Dakar',
     description:
       'Sécurité à Dakar : caméras de surveillance Hikvision, IMOU, Ezviz, kits d’alarme, interphones vidéo et enregistreurs NVR/DVR. Prix en FCFA.',
     h1: 'Sécurité',
@@ -508,7 +508,7 @@ Pour la supervision et l'accès, le rayon propose des enregistreurs NVR et DVR H
   },
 
   consommables: {
-    title: 'Consommables à Dakar - Toners, cartouches et papier A4 | Tekalis',
+    title: 'Consommables à Dakar - Toners et cartouches',
     description:
       'Consommables à Dakar : cartouches de toner HP, Canon, encre Epson EcoTank, papier A4, étiquettes et rubans. Prix en FCFA, livraison 24-48h.',
     h1: 'Consommables',
