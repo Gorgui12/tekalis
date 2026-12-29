@@ -1,5 +1,7 @@
 "use client";
 
+import ProductBuyHeader from '@/components/product/ProductBuyHeader';
+
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useSelector, useDispatch } from "react-redux";
@@ -151,18 +153,14 @@ const ProductDetails = ({ product: initialProduct }) => {
         {/* Informations produit */}
         <div>
           {/* Marque */}
+          {titleSlot}
           {product.brand && (
             <p className="text-sm text-surface-500 dark:text-surface-400 uppercase font-semibold mb-2 tracking-wide">
               {product.brand}
             </p>
           )}
 
-          {/*
-            Pas de titre ici : le H1 (nom du produit) et le bloc
-            « Prix du ... au Sénégal » sont rendus serveur dans
-            ProductSeoContent, donc presents dans le HTML brut.
-            Ce bloc ne duplique ni le H1 ni le prix, il porte l'action d'achat.
-          */}
+{}
 
           {/* Note */}
           {product.rating?.average > 0 && (

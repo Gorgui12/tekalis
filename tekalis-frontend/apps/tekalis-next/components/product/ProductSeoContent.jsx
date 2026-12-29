@@ -8,7 +8,6 @@ import {
   SHIPPING_CLAIM,
   WARRANTY_CLAIM,
 } from '@/lib/seo/config';
-import { buildProductIntro } from '@/lib/seo/productContent';
 import { findPrixGuideForProduct } from '@/lib/utils/prixGuides';
 
 const SPEC_LABELS = {
@@ -108,7 +107,6 @@ export default function ProductSeoContent({ product, related = [], category }) {
   const availability = availabilityLabel(product);
   const inStock = availability === 'En stock';
   const specs = collectSpecs(product.specs);
-  const intro = buildProductIntro(product, { price, availability });
   const prixGuide = findPrixGuideForProduct(product);
 
   const relatedItems = (Array.isArray(related) ? related : [])
@@ -141,18 +139,7 @@ export default function ProductSeoContent({ product, related = [], category }) {
   ];
 
   return (
-    <div className="container mx-auto px-4 mt-10 mb-12">
-      {/* H1 unique de la page + resume factuel. Rendus serveur : c'est ce que
-          Googlebot indexe, la SPA/Vite ne le fournissait pas. */}
-      <header className="max-w-3xl">
-        <h1 className="text-3xl md:text-4xl font-extrabold font-display text-surface-900 dark:text-white">
-          {productName}
-        </h1>
-        <p className="mt-3 text-base text-surface-600 dark:text-surface-300 leading-relaxed">
-          {intro}
-        </p>
-      </header>
-
+    <div className="container mx-auto px-4 mt-6 mb-12">
       {/* Prix / disponibilite : le bloc que les researched DakarWant voir avant de cliquer. */}
       <div className="mt-6 rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-50 dark:bg-surface-800 p-5">
         <h2 className="text-xl font-bold font-display text-surface-900 dark:text-white">
