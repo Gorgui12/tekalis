@@ -38,7 +38,8 @@ const BLOCKED_STATUSES = new Set(['discontinued']);
 async function fetchAllProducts() {
   const products = [];
 
-  for (let page = 1; page <= 10; page += 1) {
+  let page = 1;
+  while (true) {
     const url = `${API_BASE}/products?page=${page}&limit=200&fields=_id,slug,status,updatedAt`;
     const res = await fetch(url, { next: { revalidate: 3600 } });
     if (!res.ok) throw new Error(`Products fetch failed: ${res.status}`);
@@ -49,6 +50,8 @@ async function fetchAllProducts() {
 
     const totalPages = data?.pagination?.totalPages;
     if (typeof totalPages === 'number' && page >= totalPages) break;
+    if (items.length < 200) break;
+    page += 1;
   }
 
   return products.filter((p) => p && !BLOCKED_STATUSES.has(p.status));
