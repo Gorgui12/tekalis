@@ -216,7 +216,7 @@ export const ROUTES = {
 // 🔥 Regex Patterns
 export const REGEX = {
   EMAIL: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-  PHONE_SN: /^(\+221|00221)?[0-9]{9}$/,
+  PHONE_SN: /^(?:\+221|00221)?(?:7|3)[0-9]{8}$/,
   PASSWORD_STRONG: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/
 };
 

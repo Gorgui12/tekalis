@@ -56,21 +56,30 @@ export const validatePassword = (password, confirmPassword = null) => {
 };
 
 // 🔥 Phone validation (Senegal format)
+export const normalizeSenegalPhone = (phone) => {
+  const cleaned = String(phone || "").replace(/[\s.-]/g, "");
+  if (!cleaned) return "";
+  if (cleaned.startsWith("00221")) return `+${cleaned.slice(5)}`;
+  if (cleaned.startsWith("+221")) return cleaned;
+  if (cleaned.startsWith("221") && cleaned.length === 12) return `+${cleaned}`;
+  return `+221${cleaned}`;
+};
+
 export const validatePhone = (phone) => {
   const errors = [];
-  
+
   if (!phone || phone.trim() === "") {
     errors.push("Le numéro de téléphone est requis");
     return { isValid: false, errors };
   }
-  
-  const cleaned = phone.replace(/\s/g, "");
-  const phoneRegex = /^(\+221|00221)?[0-9]{9}$/;
-  
+
+  const cleaned = String(phone).replace(/[\s.-]/g, "");
+  const phoneRegex = /^(?:\+221|00221)?(?:7|3)[0-9]{8}$/;
+
   if (!phoneRegex.test(cleaned)) {
-    errors.push("Format de téléphone invalide (ex: +221 XX XXX XX XX)");
+    errors.push("Numéro sénégalais invalide (ex: 77 123 45 67 ou +221 77 123 45 67)");
   }
-  
+
   return {
     isValid: errors.length === 0,
     errors
