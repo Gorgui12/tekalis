@@ -50,15 +50,16 @@ const ProductGallery = ({ images = [], productName = "" }) => {
     <div className="space-y-4">
         {/* Image principale */}
       <div className="relative bg-surface-100 dark:bg-surface-800 rounded-xl overflow-hidden aspect-square group">
-        <Image
-          src={currentImage.url}
-          alt={productName}
-          width={360}
-          height={360}
-          className="w-full h-full object-contain p-8 cursor-zoom-in"
-          loading="lazy"
-          onClick={() => openLightbox(selectedIndex)}
-        />
+          <Image
+            src={currentImage.url}
+            alt={productName}
+            width={360}
+            height={360}
+            className="w-full h-full object-contain p-8 cursor-zoom-in"
+            loading="priority"
+            onClick={() => openLightbox(selectedIndex)}
+            priority
+          />
         
         {/* Bouton zoom */}
         <button
