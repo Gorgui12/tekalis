@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import ProductDetailClient from '@/components/product/ProductDetailClient';
 import ProductSeoContent from '@/components/product/ProductSeoContent';
+import ProductBuyHeader from '@/components/product/ProductBuyHeader';
 import Breadcrumb from '@/components/seo/Breadcrumb';
 import JsonLd from '@/components/seo/JsonLd';
 import { buildProductMetadata } from '@/lib/seo/metadata';
@@ -154,7 +155,7 @@ export default async function ProductPage({ params }) {
       {/* H1 + prix + disponibilite + tableau des caracterisations : rendus
           serveur dans ProductSeoContent, donc presents dans le HTML brut.
           ProductDetailClient fournit la galerie, le prix cliquable et le panier. */}
-      <ProductDetailClient product={product} />
+      <ProductDetailClient product={product} titleSlot={<ProductBuyHeader product={product} />} />
       <ProductSeoContent product={product} related={related} category={category} />
     </>
   );

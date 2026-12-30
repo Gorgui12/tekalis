@@ -144,7 +144,7 @@ export const SOCIAL_LINKS = {
 export const SHIPPING = {
   FREE_SHIPPING_THRESHOLD: 50000, // FCFA
   STANDARD_SHIPPING_COST: 2500, // FCFA
-  EXPRESS_SHIPPING_COST: 5000, // FCFA
+  EXPRESS_SHIPPING_COST: 2500, // FCFA (express, aujourd'hui ou demain)
   DELIVERY_TIME: {
     DAKAR: "24-48h",
     REGIONS: "2-5 jours"

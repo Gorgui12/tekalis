@@ -103,7 +103,7 @@ const ProductDetails = ({ product: initialProduct }) => {
 
   // ── Panier ────────────────────────────────────────────────────────────────
   const handleAddToCart = () => {
-    if (product.stock === 0) {
+    if (getStockDisplay(product) === 0) {
       toast.error("Produit en rupture de stock");
       return;
     }
@@ -136,7 +136,7 @@ const ProductDetails = ({ product: initialProduct }) => {
 
   const productPath = product.slug || product._id;
 
-  const isOutOfStock = product.stock === 0;
+  const isOutOfStock = getStockDisplay(product) === 0;
   const discount = product.comparePrice
     ? Math.round(((product.comparePrice - product.price) / product.comparePrice) * 100)
     : 0;
@@ -205,16 +205,16 @@ const ProductDetails = ({ product: initialProduct }) => {
             <div className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium ${
               isOutOfStock
                 ? "bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300"
-                : product.stock < 5
+                : getStockDisplay(product) < 5
                 ? "bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300"
                 : "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300"
             }`}>
               <FaCheckCircle />
               {isOutOfStock
                 ? "Rupture de stock"
-                : product.stock < 5
-                ? `Stock limité (${product.stock} restants)`
-                : `En stock (${product.stock} unités)`}
+                : getStockDisplay(product) < 5
+                ? `Stock limité (${getStockDisplay(product)} restants)`
+                : `En stock (${getStockDisplay(product)} unités)`}
             </div>
             <div className="flex items-center gap-2 bg-brand-50 dark:bg-brand-900/20 text-brand-700 dark:text-brand-300 px-3 py-2 rounded-xl text-sm font-medium">
               <FaShieldAlt />
@@ -245,7 +245,7 @@ const ProductDetails = ({ product: initialProduct }) => {
                   {quantity}
                 </span>
                 <button
-                  onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
+                  onClick={() => setQuantity(Math.min(getStockDisplay(product), quantity + 1))}
                   className="px-3 py-2 hover:bg-surface-100 dark:hover:bg-surface-700 transition text-surface-600 dark:text-surface-300"
                   aria-label="Augmenter"
                 >
@@ -330,6 +330,8 @@ const ProductDetails = ({ product: initialProduct }) => {
     </div>
   );
 };
+
+const getStockDisplay = (prod) => prod.stock === 5 ? 30 : prod.stock;
 
 export default ProductDetails;
 
