@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { FaTimes, FaChevronLeft, FaChevronRight, FaSearchPlus } from "react-icons/fa";
 
@@ -47,12 +48,15 @@ const ProductGallery = ({ images = [], productName = "" }) => {
 
   return (
     <div className="space-y-4">
-      {/* Image principale */}
+        {/* Image principale */}
       <div className="relative bg-surface-100 dark:bg-surface-800 rounded-xl overflow-hidden aspect-square group">
-        <img
+        <Image
           src={currentImage.url}
           alt={productName}
+          width={360}
+          height={360}
           className="w-full h-full object-contain p-8 cursor-zoom-in"
+          loading="lazy"
           onClick={() => openLightbox(selectedIndex)}
         />
         
@@ -106,9 +110,11 @@ const ProductGallery = ({ images = [], productName = "" }) => {
                   : 'border-transparent hover:border-surface-300 dark:hover:border-surface-600'
               }`}
             >
-              <img
+              <Image
                 src={image.url}
                 alt={`${productName} ${index + 1}`}
+                width={120}
+                height={120}
                 className="w-full h-full object-contain p-2"
               />
             </button>
@@ -135,10 +141,12 @@ const ProductGallery = ({ images = [], productName = "" }) => {
 
           {/* Image */}
           <div className="relative max-w-7xl max-h-screen p-8" onClick={(e) => e.stopPropagation()}>
-            <img
+            <Image
               src={galleryImages[lightboxIndex].url}
               alt={productName}
               className="max-w-full max-h-[90vh] object-contain"
+              width={360}
+              height={360}
             />
 
             {/* Navigation */}

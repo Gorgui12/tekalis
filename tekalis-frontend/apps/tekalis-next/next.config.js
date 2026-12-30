@@ -18,6 +18,9 @@ const nextConfig = {
         hostname: 'res.cloudinary.com',
       },
     ],
+    deviceSizes: [360, 480, 720, 1080],
+    imageSizes: [360, 480],
+    minimumCacheTTL: 86400,
   },
 
   // ── Proxy API → évite CORS en dev ────────────────────────────────────────

@@ -202,6 +202,27 @@ const ProductFilters = ({
         </div>
       </FilterSection>
 
+      {/* Condition */}
+      <FilterSection title="Condition" section="condition">
+        <div className="space-y-2">
+          {[ "neuf", "occasion" ].map((cond) => (
+            <label
+              key={cond}
+              className="flex items-center gap-2 cursor-pointer text-sm text-surface-700 dark:text-surface-300 hover:text-brand-600 dark:hover:text-brand-400 transition"
+            >
+              <input
+                type="radio"
+                name="condition"
+                checked={filters.condition === cond}
+                onChange={() => onFilterChange({ ...filters, condition: cond })}
+                className="w-4 h-4 text-brand-500 focus:ring-2 focus:ring-brand-500"
+              />
+              <span>{cond === "neuf" ? "Neuf" : "Occasion"}</span>
+            </label>
+          ))}
+        </div>
+      </FilterSection>
+
       {/* Disponibilité */}
       <FilterSection title="Disponibilité" section="stock">
         <label className="flex items-center gap-2 cursor-pointer text-sm text-surface-700 dark:text-surface-300">

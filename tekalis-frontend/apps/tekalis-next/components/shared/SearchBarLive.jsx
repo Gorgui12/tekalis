@@ -52,6 +52,8 @@ const ResultItem = ({ product, onSelect }) => {
           src={image}
           alt={product.name}
           loading="lazy"
+          width={120}
+          height={120}
           className="w-full h-full object-contain p-1"
         />
       </div>
