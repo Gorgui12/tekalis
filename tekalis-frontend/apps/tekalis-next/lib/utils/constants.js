@@ -130,6 +130,24 @@ export const ARTICLE_CATEGORY_LABELS = {
   comparison: "Comparatif"
 };
 
+// 🔥 Numéro WhatsApp centralisé (source unique)
+export const WHATSAPP_NUMBER = "221786346946";
+export const WHATSAPP_DISPLAY = "+221 78 634 69 46";
+export const WHATSAPP_BASE_URL = `https://wa.me/${WHATSAPP_NUMBER}`;
+
+export function buildWhatsAppUrl(message = "") {
+  return message
+    ? `${WHATSAPP_BASE_URL}?text=${encodeURIComponent(message)}`
+    : WHATSAPP_BASE_URL;
+}
+
+export function buildProductWhatsAppUrl({ name, price, url = "", quantity = 1 }) {
+  const qty = quantity > 1 ? ` (quantité : ${quantity})` : "";
+  const amount = Number(price || 0).toLocaleString("fr-FR");
+  const message = `Bonjour Tekalis, je souhaite commander : ${name}${qty} — ${amount} FCFA.${url ? ` Lien : ${url}` : ""}`;
+  return buildWhatsAppUrl(message);
+}
+
 // 🔥 Social Links (source unique — Ne pas dupliquer dans les composants)
 export const SOCIAL_LINKS = {
   facebook: "https://www.facebook.com/share/14MikMhjFhA/",
@@ -137,7 +155,7 @@ export const SOCIAL_LINKS = {
   twitter: "https://twitter.com/tekalis",
   linkedin: "https://linkedin.com/company/tekalis",
   youtube: "https://www.youtube.com/@Tekalis",
-  whatsapp: "https://wa.me/221786346946"
+  whatsapp: WHATSAPP_BASE_URL
 };
 
 // 🔥 Shipping Configuration
@@ -243,6 +261,9 @@ export default {
   RATING_LABELS,
   ARTICLE_CATEGORIES,
   ARTICLE_CATEGORY_LABELS,
+  WHATSAPP_NUMBER,
+  WHATSAPP_DISPLAY,
+  WHATSAPP_BASE_URL,
   SOCIAL_LINKS,
   SHIPPING,
   PAGINATION,

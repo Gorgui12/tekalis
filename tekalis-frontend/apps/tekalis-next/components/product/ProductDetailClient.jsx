@@ -1,12 +1,9 @@
 "use client";
 
-import ProductBuyHeader from '@/components/product/ProductBuyHeader';
-
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import { useSelector, useDispatch } from "react-redux";
 import { useEffect, useState } from "react";
-import { fetchProducts } from "@/store/slices/productSlice";
 import { addToCart } from "@/store/slices/cartSlice";
 import {
   addToWishlist,
@@ -17,6 +14,7 @@ import {
 import ProductCard from "@/components/product/ProductCard";
 import ProductGallery from "@/components/product/ProductGallery";
 import ProductSpecs from "@/components/product/ProductSpecs";
+import ProductStickyBar from "@/components/product/ProductStickyBar";
 import ReviewList from "@/components/review/ReviewList";
 import {
   FaShieldAlt,
@@ -27,15 +25,64 @@ import {
   FaHeart,
   FaRegHeart,
   FaShoppingCart,
+  FaWhatsapp,
+  FaMoneyBillWave,
 } from "react-icons/fa";
 import { useToast } from "@/components/shared/ToastProvider";
 import { trackViewContent, trackAddToCart } from "@/lib/analytics";
 import { openAuthPrompt } from "@/lib/authPrompt";
+import {
+  SHIPPING,
+  buildProductWhatsAppUrl,
+} from "@/lib/utils/constants";
+import { SITE_URL } from "@/lib/seo/config";
+
+const CONDITION_INFO = {
+  new: {
+    label: "Neuf",
+    detail: "Produit non utilisé, conforme à la référence indiquée.",
+  },
+  refurbished: {
+    label: "Reconditionné",
+    detail: "Appareil remis en état de fonctionnement avant mise en vente.",
+  },
+  used: {
+    label: "Occasion",
+    detail: "Appareil déjà utilisé ; l'état précis est confirmé avant commande.",
+  },
+};
+
+function getConditionInfo(product) {
+  return CONDITION_INFO[product?.condition] || CONDITION_INFO.new;
+}
+
+function getAvailability(product) {
+  const status = product?.status;
+  const stock = Number(product?.stock);
+  if (status === "outofstock" || status === "discontinued" || stock <= 0) {
+    return { inStock: false, label: "Rupture de stock" };
+  }
+  return { inStock: true, label: "Disponible, confirmé par téléphone" };
+}
+
+function getWarrantyText(product) {
+  const warranty = product?.warranty;
+  const duration = Number(warranty?.duration);
+  const rawType = typeof warranty?.type === "string" ? warranty.type.trim() : "";
+  const isPlaceholder = /^(available|true|false|null|none|n\/a|-)$/i.test(rawType);
+  const type = rawType && !isPlaceholder ? rawType.toLowerCase() : "";
+
+  if (Number.isFinite(duration) && duration > 0) {
+    return `Garantie ${duration} mois${type ? ` (${type})` : ""}`;
+  }
+  return "Garantie : modalités communiquées avant commande";
+}
 
 const ProductDetails = ({ product: initialProduct, titleSlot = null }) => {
+  const router = useRouter();
   const { id } = useParams();
   const dispatch = useDispatch();
-  const { allProducts: items, isLoading } = useSelector((state) => state.products);
+  const { allProducts: items } = useSelector((state) => state.products);
   const { user } = useSelector((state) => state.auth);
   const wishlistItems = useSelector((state) => state.wishlist?.items || []);
   const toast = useToast();
@@ -48,7 +95,6 @@ const ProductDetails = ({ product: initialProduct, titleSlot = null }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialProduct?._id]);
 
-  // Use SSR product
   const product = initialProduct;
 
   if (!product) {
@@ -56,31 +102,35 @@ const ProductDetails = ({ product: initialProduct, titleSlot = null }) => {
       <div className="min-h-screen flex items-center justify-center px-4">
         <div className="text-center">
           <h1 className="text-2xl font-bold font-display text-surface-900 dark:text-white mb-4">Produit introuvable</h1>
-          <p className="text-surface-500 dark:text-surface-400 mb-6">Ce produit n'existe pas ou a été supprimé.</p>
+          <p className="text-surface-500 dark:text-surface-400 mb-6">Ce produit n&apos;existe pas ou a été supprimé.</p>
           <Link href="/products" className="text-brand-600 dark:text-brand-400 hover:underline font-semibold">Voir tous les produits</Link>
         </div>
       </div>
     );
   }
 
-  // ── Images ────────────────────────────────────────────────────────────────
   const productImages = product.images?.length
     ? product.images
     : [{ url: product.image, isPrimary: true }];
 
-  // ── URLs pour le SEO ──────────────────────────────────────────────────────
-  const productImageUrls = productImages
-    .map((img) => img.url || img)
-    .filter(Boolean);
-
-  // ── Images avec alt SEO distinct pour chaque vue ─────────────────────────
   const galleryImages = productImages.map((img, i) => ({
     ...img,
     alt: img.alt || (i === 0 ? product.name : `${product.name} - vue ${i + 1}`),
   }));
 
-  // ── Wishlist ──────────────────────────────────────────────────────────────
   const isInWishlist = wishlistItems.some((item) => item._id === product._id);
+  const availability = getAvailability(product);
+  const condition = getConditionInfo(product);
+  const warrantyText = getWarrantyText(product);
+  const isOutOfStock = !availability.inStock;
+  const productPath = product.slug || product._id;
+  const canonicalUrl = `${SITE_URL}/products/${productPath}`;
+  const whatsappUrl = buildProductWhatsAppUrl({
+    name: product.name,
+    price: product.price,
+    url: canonicalUrl,
+    quantity,
+  });
 
   const handleToggleWishlist = () => {
     if (isInWishlist) {
@@ -90,31 +140,37 @@ const ProductDetails = ({ product: initialProduct, titleSlot = null }) => {
     } else {
       dispatch(addToWishlistLocal(product));
       dispatch(addToWishlist(product._id));
-      toast.success("Ajouté aux favoris ❤️");
-      // Ajouter un favori est l'un des plus forts signaux d'intention sur
-      // une boutique : c'est le bon moment pour proposer un compte, sinon
-      // le visiteur ne retrouvera jamais sa liste (elle vit dans le
-      // localStorage de cet appareil tant qu'il n'a pas de compte).
+      toast.success("Ajouté aux favoris");
       if (!user) {
         openAuthPrompt({ reason: "wishlist", source: "wishlist-add" });
       }
     }
   };
 
-  // ── Panier ────────────────────────────────────────────────────────────────
-  const handleAddToCart = () => {
-    if (product.stock === 0) {
+  const addQuantityToCart = () => {
+    if (isOutOfStock) {
       toast.error("Produit en rupture de stock");
-      return;
+      return false;
     }
     for (let i = 0; i < quantity; i++) {
       dispatch(addToCart(product));
     }
     trackAddToCart(product, quantity);
-    toast.success(`${quantity} × ${product.name} ajouté${quantity > 1 ? "s" : ""} au panier !`);
+    return true;
   };
 
-  // ── Produits similaires ───────────────────────────────────────────────────
+  const handleAddToCart = () => {
+    if (addQuantityToCart()) {
+      toast.success(`${quantity} × ${product.name} ajouté${quantity > 1 ? "s" : ""} au panier !`);
+    }
+  };
+
+  const handleBuyNow = () => {
+    if (addQuantityToCart()) {
+      router.push("/checkout");
+    }
+  };
+
   const getCatName = (cat) => {
     if (!cat) return null;
     if (typeof cat === "string") return cat;
@@ -134,108 +190,50 @@ const ProductDetails = ({ product: initialProduct, titleSlot = null }) => {
     })
     .slice(0, 4);
 
-  const productPath = product.slug || product._id;
-
-  const isOutOfStock = product.stock === 0;
-  const discount = product.comparePrice
-    ? Math.round(((product.comparePrice - product.price) / product.comparePrice) * 100)
-    : 0;
-
   return (
-    <div className="container mx-auto px-4 py-8 mt-4 md:mt-8">
+    <div className="container mx-auto px-4 pt-4 pb-28 md:pb-8 mt-2 md:mt-8">
 
-      {/* ── Section Principale ───────────────────────────────────────────── */}
-      <div className="grid md:grid-cols-2 gap-8 mb-12 mt-4">
-
-        {/* Galerie — utilise le composant dédié avec lightbox */}
+      <div className="grid md:grid-cols-2 gap-6 md:gap-8 mb-10">
         <ProductGallery images={galleryImages} productName={product.name} />
 
-        {/* Informations produit */}
         <div>
-          {/* Marque */}
           {titleSlot}
-          {product.brand && (
-            <p className="text-sm text-surface-500 dark:text-surface-400 uppercase font-semibold mb-2 tracking-wide">
-              {product.brand}
-            </p>
-          )}
 
-          {/* Note */}
-          {product.rating?.average > 0 && (
-            <div className="flex items-center gap-2 mb-4">
-              <div className="flex">
-                {[...Array(5)].map((_, i) => (
-                  <span
-                    key={i}
-                    className={i < Math.floor(product.rating.average) ? "text-amber-400" : "text-surface-200 dark:text-surface-600"}
-                  >
-                    ★
-                  </span>
-                ))}
-              </div>
-              <span className="text-sm text-surface-600 dark:text-surface-400">
-                {product.rating.average.toFixed(1)} ({product.rating.count} avis)
+          <div className="mb-4">
+            <div className="flex items-baseline gap-2">
+              <span className="text-3xl md:text-4xl font-bold font-display text-brand-600 dark:text-brand-400">
+                {(product.price || 0).toLocaleString("fr-FR")} FCFA
               </span>
             </div>
-          )}
-
-          {/* Prix */}
-          <div className="mb-6">
-            <div className="flex items-baseline gap-3">
-              <span className="text-4xl font-bold font-display text-brand-600 dark:text-brand-400">
-                {(product.price || 0).toLocaleString()} FCFA
-              </span>
-              {product.comparePrice && discount > 0 && (
-                <span className="text-xl text-surface-400 dark:text-surface-500 line-through">
-                  {(product.comparePrice || 0).toLocaleString()} FCFA
-                </span>
-              )}
-            </div>
-            {discount > 0 && (
-              <p className="text-sm text-rose-500 font-semibold mt-1">
-                Economisez {((product.comparePrice || 0) - (product.price || 0)).toLocaleString()} FCFA (-{discount}%)
-              </p>
-            )}
           </div>
 
-          {/* Stock */}
-          <div className="flex flex-wrap gap-3 mb-6">
-            <div className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium ${
+          <div className="space-y-2 mb-4 text-sm">
+            <div className="flex items-start gap-2 rounded-xl bg-surface-50 dark:bg-surface-800/60 px-3 py-2">
+              <FaCheckCircle className="text-brand-500 mt-0.5 flex-shrink-0" />
+              <div>
+                <span className="font-semibold text-surface-900 dark:text-white">{condition.label}</span>
+                <span className="text-surface-600 dark:text-surface-400"> — {condition.detail}</span>
+              </div>
+            </div>
+            <div className={`flex items-center gap-2 rounded-xl px-3 py-2 font-medium ${
               isOutOfStock
                 ? "bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300"
-                : product.stock < 5
-                ? "bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300"
                 : "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300"
             }`}>
               <FaCheckCircle />
-              {isOutOfStock
-                ? "Rupture de stock"
-                : product.stock < 5
-                ? `Stock limité (${product.stock} restants)`
-                : `En stock (${product.stock} unités)`}
-            </div>
-            <div className="flex items-center gap-2 bg-brand-50 dark:bg-brand-900/20 text-brand-700 dark:text-brand-300 px-3 py-2 rounded-xl text-sm font-medium">
-              <FaShieldAlt />
-              Garantie incluse
+              {availability.label}
             </div>
           </div>
 
-          {/* Description courte */}
-          {product.description && (
-            <p className="text-surface-700 dark:text-surface-300 mb-6 leading-relaxed">
-              {product.description}
-            </p>
-          )}
-
-          {/* Quantité */}
           {!isOutOfStock && (
-            <div className="flex items-center gap-4 mb-6">
+            <div className="mb-4 flex items-center gap-4">
               <span className="text-sm font-semibold text-surface-700 dark:text-surface-300">Quantité :</span>
               <div className="flex items-center border border-surface-300 dark:border-surface-600 rounded-xl overflow-hidden bg-white dark:bg-surface-800">
                 <button
+                  type="button"
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="px-3 py-2 hover:bg-surface-100 dark:hover:bg-surface-700 transition text-surface-600 dark:text-surface-300"
-                  aria-label="Diminuer"
+                  className="px-3 py-2.5 hover:bg-surface-100 dark:hover:bg-surface-700 transition text-surface-600 dark:text-surface-300"
+                  aria-label="Diminuer la quantité"
                 >
                   <FaMinus size={12} />
                 </button>
@@ -243,9 +241,10 @@ const ProductDetails = ({ product: initialProduct, titleSlot = null }) => {
                   {quantity}
                 </span>
                 <button
-                  onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
-                  className="px-3 py-2 hover:bg-surface-100 dark:hover:bg-surface-700 transition text-surface-600 dark:text-surface-300"
-                  aria-label="Augmenter"
+                  type="button"
+                  onClick={() => setQuantity(Math.min(10, quantity + 1))}
+                  className="px-3 py-2.5 hover:bg-surface-100 dark:hover:bg-surface-700 transition text-surface-600 dark:text-surface-300"
+                  aria-label="Augmenter la quantité"
                 >
                   <FaPlus size={12} />
                 </button>
@@ -253,15 +252,15 @@ const ProductDetails = ({ product: initialProduct, titleSlot = null }) => {
             </div>
           )}
 
-          {/* Boutons d'action */}
-          <div className="flex gap-3 mb-6">
+          <div className="space-y-2.5 mb-5">
             <button
+              type="button"
               onClick={handleAddToCart}
               disabled={isOutOfStock}
-              className={`flex-1 flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-semibold transition ${
+              className={`w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl font-semibold text-base transition active:scale-[0.98] ${
                 isOutOfStock
-                  ? "bg-surface-200 dark:bg-surface-700 text-surface-500 dark:text-surface-400 cursor-not-allowed"
-                  : "bg-brand-500 hover:bg-brand-600 text-white shadow-sm hover:shadow-md active:scale-[0.98]"
+                  ? "bg-surface-200 dark:bg-surface-700 text-surface-500 cursor-not-allowed"
+                  : "bg-brand-500 hover:bg-brand-600 text-white shadow-sm hover:shadow-md"
               }`}
             >
               <FaShoppingCart />
@@ -269,39 +268,85 @@ const ProductDetails = ({ product: initialProduct, titleSlot = null }) => {
             </button>
 
             <button
-              onClick={handleToggleWishlist}
-              aria-label={isInWishlist ? "Retirer des favoris" : "Ajouter aux favoris"}
-              className={`px-4 py-3 rounded-xl border-2 transition ${
-                isInWishlist
-                  ? "bg-rose-500 border-rose-500 text-white"
-                  : "border-surface-300 dark:border-surface-600 text-surface-600 dark:text-surface-300 hover:border-rose-400 hover:text-rose-500"
+              type="button"
+              onClick={handleBuyNow}
+              disabled={isOutOfStock}
+              className={`w-full flex items-center justify-center gap-2 py-3 px-5 rounded-xl font-semibold text-sm transition active:scale-[0.98] ${
+                isOutOfStock
+                  ? "bg-surface-100 dark:bg-surface-800 text-surface-400 cursor-not-allowed"
+                  : "border-2 border-brand-500 text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20"
               }`}
             >
-              {isInWishlist ? <FaHeart /> : <FaRegHeart />}
+              Acheter maintenant
             </button>
-          </div>
 
-          {/* Livraison */}
-          <div className="border-t border-surface-200 dark:border-surface-700 pt-4">
-            <div className="flex items-start gap-3 text-sm text-surface-700 dark:text-surface-300">
-              <FaTruck className="text-brand-600 dark:text-brand-400 text-lg mt-0.5" />
-              <div>
-                <p className="font-semibold">Livraison à Dakar en 24-48h</p>
-                <p className="text-surface-500 dark:text-surface-400">Offerte dès 50 000 FCFA d&apos;achat, paiement à la réception</p>
-              </div>
+            <div className="flex gap-2.5">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-product-id={product._id}
+                data-value={product.price}
+                aria-label="Commander sur WhatsApp"
+                className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm transition active:scale-[0.98]"
+              >
+                <FaWhatsapp size={18} />
+                Commander sur WhatsApp
+              </a>
+              <button
+                type="button"
+                onClick={handleToggleWishlist}
+                aria-label={isInWishlist ? "Retirer des favoris" : "Ajouter aux favoris"}
+                className={`px-4 py-3 rounded-xl border-2 transition ${
+                  isInWishlist
+                    ? "bg-rose-500 border-rose-500 text-white"
+                    : "border-surface-300 dark:border-surface-600 text-surface-600 dark:text-surface-300 hover:border-rose-400 hover:text-rose-500"
+                }`}
+              >
+                {isInWishlist ? <FaHeart /> : <FaRegHeart />}
+              </button>
             </div>
           </div>
+
+          <div className="border-t border-surface-200 dark:border-surface-700 pt-4 space-y-2.5 text-sm text-surface-700 dark:text-surface-300">
+            <div className="flex items-start gap-3">
+              <FaTruck className="text-brand-600 dark:text-brand-400 text-base mt-0.5 flex-shrink-0" />
+              <p>
+                <span className="font-semibold">Livraison :</span> Dakar {SHIPPING.DELIVERY_TIME.DAKAR}, régions {SHIPPING.DELIVERY_TIME.REGIONS}. Offerte dès {SHIPPING.FREE_SHIPPING_THRESHOLD.toLocaleString("fr-FR")} FCFA, sinon {SHIPPING.STANDARD_SHIPPING_COST.toLocaleString("fr-FR")} FCFA.
+              </p>
+            </div>
+            <div className="flex items-start gap-3">
+              <FaMoneyBillWave className="text-brand-600 dark:text-brand-400 text-base mt-0.5 flex-shrink-0" />
+              <p>
+                <span className="font-semibold">Paiement :</span> en espèces à la livraison.
+              </p>
+            </div>
+            <div className="flex items-start gap-3">
+              <FaShieldAlt className="text-brand-600 dark:text-brand-400 text-base mt-0.5 flex-shrink-0" />
+              <p>
+                <span className="font-semibold">{warrantyText}</span>
+              </p>
+            </div>
+          </div>
+
+          {product.description && (
+            <details className="mt-4 rounded-xl border border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-800/40 px-4 py-3">
+              <summary className="cursor-pointer text-sm font-semibold text-surface-900 dark:text-white">
+                Description complète
+              </summary>
+              <p className="mt-3 text-sm leading-relaxed text-surface-700 dark:text-surface-300 whitespace-pre-line">
+                {product.description}
+              </p>
+            </details>
+          )}
         </div>
       </div>
 
-      {/* ── Specs + Description + Avis — composants dédiés ──────────────── */}
-      <div className="mb-12">
-        {/* ProductSpecs gère les onglets Caractéristiques / Description / Avis internes */}
+      <div className="mb-10">
         <ProductSpecs product={product} />
       </div>
 
-      {/* ── Section Avis complète — ReviewList ───────────────────────────── */}
-      <div className="mb-12">
+      <div className="mb-10">
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
           Avis clients
         </h2>
@@ -312,7 +357,6 @@ const ProductDetails = ({ product: initialProduct, titleSlot = null }) => {
         />
       </div>
 
-      {/* ── Produits similaires ───────────────────────────────────────────── */}
       {similarProducts.length > 0 && (
         <div>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
@@ -325,11 +369,15 @@ const ProductDetails = ({ product: initialProduct, titleSlot = null }) => {
           </div>
         </div>
       )}
+
+      <ProductStickyBar
+        price={product.price}
+        whatsappUrl={whatsappUrl}
+        onBuyNow={handleBuyNow}
+        disabled={isOutOfStock}
+      />
     </div>
   );
 };
 
 export default ProductDetails;
-
-
-

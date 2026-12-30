@@ -9,6 +9,7 @@ import {
   WARRANTY_CLAIM,
 } from '@/lib/seo/config';
 import { findPrixGuideForProduct } from '@/lib/utils/prixGuides';
+import { buildProductIntro } from '@/lib/seo/productContent';
 
 const SPEC_LABELS = {
   processor: 'Processeur',
@@ -108,6 +109,7 @@ export default function ProductSeoContent({ product, related = [], category }) {
   const inStock = availability === 'En stock';
   const specs = collectSpecs(product.specs);
   const prixGuide = findPrixGuideForProduct(product);
+  const intro = buildProductIntro(product, { price, availability });
 
   const relatedItems = (Array.isArray(related) ? related : [])
     .filter((item) => item && (item.slug || item._id))
@@ -145,6 +147,11 @@ export default function ProductSeoContent({ product, related = [], category }) {
         <h2 className="text-xl font-bold font-display text-surface-900 dark:text-white">
           Prix du {productName} au Sénégal
         </h2>
+        {intro && (
+          <p className="mt-2 text-sm leading-relaxed text-surface-600 dark:text-surface-300">
+            {intro}
+          </p>
+        )}
         <p className="mt-2 text-2xl font-extrabold text-brand-600 dark:text-brand-400">
           {price ? `${price} FCFA` : 'Prix sur demande'}
           {hasDiscount && comparePrice && (
