@@ -517,15 +517,15 @@ function productParams(product, quantity = 1) {
 }
 
 export function trackViewContent(product) {
-  trackEvent("ViewContent", productParams(product, 1), { eventId: product?._id });
+  trackEvent("ViewContent", productParams(product, 1), { eventId: newEventId() });
 }
 
 export function trackAddToCart(product, quantity = 1) {
-  trackEvent("AddToCart", productParams(product, quantity), { eventId: product?._id });
+  trackEvent("AddToCart", productParams(product, quantity), { eventId: newEventId() });
 }
 
 export function trackRemoveFromCart(product, quantity = 1) {
-  trackEvent("RemoveFromCart", productParams(product, quantity), { eventId: product?._id });
+  trackEvent("RemoveFromCart", productParams(product, quantity), { eventId: newEventId() });
 }
 
 export function trackInitiateCheckout({ items = [], value = 0, currency = "XOF" } = {}) {
@@ -622,7 +622,7 @@ export function trackViewCategory(name) {
       content_name: name,
       content_category: name,
     },
-    { eventId: name }
+    { eventId: newEventId() }
   );
 }
 

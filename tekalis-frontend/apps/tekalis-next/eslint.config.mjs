@@ -40,6 +40,7 @@ export default [
       react: { version: 'detect' },
     },
     rules: {
+      'no-undef': 'error',
       ...react.configs.flat.recommended.rules,
       ...reactHooks.configs.recommended.rules,
       'react/react-in-jsx-scope': 'off',
