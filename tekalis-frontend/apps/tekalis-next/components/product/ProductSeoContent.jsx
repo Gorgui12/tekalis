@@ -165,8 +165,7 @@ export default function ProductSeoContent({ product, related = [], category }) {
             inStock ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
           }`}
         >
-          {availability}
-          {inStock && Number(product.stock) > 1 ? ` (${product.stock} en stock)` : ''}
+          {inStock ? 'Disponible, confirmé par téléphone' : 'Rupture de stock'}
         </p>
         <ul className="mt-4 grid gap-2 text-sm text-surface-700 dark:text-surface-300 sm:grid-cols-2">
           {product.brand && (

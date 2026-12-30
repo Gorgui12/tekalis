@@ -1,7 +1,7 @@
 "use client";
 
 import { FaMapMarkerAlt } from "react-icons/fa";
-import { REGEX } from "@/lib/utils/constants";
+import { SHIPPING, REGEX } from "@/lib/utils/constants";
 
 const EMPTY_ADDRESS = {
   fullName: "",
@@ -128,6 +128,10 @@ const DeliveryForm = ({ address = EMPTY_ADDRESS, onChange, errors = {} }) => {
           </p>
         )}
       </div>
+      <p className="mt-3 text-sm text-surface-600 dark:text-surface-400">
+        {SHIPPING.DELIVERY_TIME.DAKAR} à Dakar, {SHIPPING.DELIVERY_TIME.REGIONS} dans les régions.{' '}
+        {SHIPPING.FREE_SHIPPING_THRESHOLD.toLocaleString('fr-FR')} FCFA offerts, sinon {SHIPPING.STANDARD_SHIPPING_COST.toLocaleString('fr-FR')} FCFA standard
+      </p>
     </div>
   );
 };
